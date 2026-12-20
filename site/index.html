@@ -1,0 +1,707 @@
+<title>PAXU 2026 Game Scout</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+/* Layout: sticky control bar; list of booth-grouped game cards beside a sticky hall map on wide screens, tabs on phones. */
+:root {
+  --bg: #eef1f4;
+  --surface: #ffffff;
+  --surface-2: #f6f8fa;
+  --ink: #17212b;
+  --muted: #5a6876;
+  --line: #d8dee5;
+  --accent: #2f55d4;
+  --accent-ink: #ffffff;
+  --p1: #2563eb; --p2: #d97706; --p3: #db2777; --p4: #059669; --p5: #7c3aed; --p6: #0891b2;
+  --pin-ring: #ffffff;
+  --pin: #2f55d4; /* drawn over the map image, which looks the same in both themes */
+  --shadow: 0 1px 2px rgba(23,33,43,.06), 0 4px 14px rgba(23,33,43,.06);
+  --font-display: "Bricolage Grotesque", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #11161c; --surface: #19212a; --surface-2: #202a35; --ink: #e7edf3; --muted: #9aa8b6; --line: #2d3946;
+  --accent: #7f9bff; --accent-ink: #0d1430;
+  --p1: #60a5fa; --p2: #fbbf24; --p3: #f472b6; --p4: #34d399; --p5: #a78bfa; --p6: #22d3ee;
+  --pin-ring: #11161c; --shadow: 0 1px 2px rgba(0,0,0,.3), 0 4px 14px rgba(0,0,0,.25); color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #11161c; --surface: #19212a; --surface-2: #202a35; --ink: #e7edf3; --muted: #9aa8b6; --line: #2d3946;
+  --accent: #7f9bff; --accent-ink: #0d1430;
+  --p1: #60a5fa; --p2: #fbbf24; --p3: #f472b6; --p4: #34d399; --p5: #a78bfa; --p6: #22d3ee;
+  --pin-ring: #11161c; --shadow: 0 1px 2px rgba(0,0,0,.3), 0 4px 14px rgba(0,0,0,.25); color-scheme: dark; }
+
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font: 15px/1.5 var(--font-body); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--surface); }
+a { color: var(--accent); }
+button, select, input { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.wrap { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); max-width: 1500px; margin: 0 auto; }
+
+header.bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--surface); border-bottom: 1px solid var(--line); }
+.bar .wrap { padding-block: 12px; display: grid; gap: 10px; }
+.title-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 16px; }
+h1 { font: 800 1.45rem/1.1 var(--font-display); margin: 0; letter-spacing: -.01em; }
+h1 span { color: var(--accent); }
+.meta { color: var(--muted); font-size: .85rem; }
+.meta a { color: inherit; }
+.controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.search { flex: 1 1 220px; min-width: 0; position: relative; }
+.search input { width: 100%; padding: 8px 12px 8px 34px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface-2); }
+.search svg { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; color: var(--muted); }
+select { padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface-2); max-width: 100%; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.chips .label { font-size: .75rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin-right: 2px; }
+.chip { border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 3px 11px 3px 8px; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; font-size: .875rem; }
+.chip .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--c, var(--muted)); }
+.chip[aria-pressed="true"] { background: var(--c, var(--accent)); border-color: var(--c, var(--accent)); color: var(--surface); }
+.chip[aria-pressed="true"] .dot { background: var(--surface); }
+.chip .n { font-family: var(--font-mono); font-size: .75rem; opacity: .75; }
+.linkish { background: none; border: 0; color: var(--accent); cursor: pointer; padding: 3px 4px; font-size: .875rem; text-decoration: underline; }
+
+.filters-toggle { display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface-2); cursor: pointer; white-space: nowrap; }
+.filters-toggle svg { width: 16px; height: 16px; }
+.filters-toggle[aria-expanded="true"] { border-color: var(--accent); color: var(--accent); }
+.badge { background: var(--accent); color: var(--accent-ink); border-radius: 999px; font: 700 .72rem/18px var(--font-mono); min-width: 18px; padding: 0 5px; text-align: center; }
+.filter-panel { display: grid; gap: 10px; }
+.selects { display: flex; flex-wrap: wrap; gap: 8px; }
+.panel-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
+.panel-actions .done { display: none; margin-left: auto; }
+.summary-meta { display: none; }
+.view-tabs { margin-left: auto; display: none; gap: 4px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 9px; padding: 3px; }
+.view-tabs button { border: 0; background: none; padding: 5px 14px; border-radius: 6px; cursor: pointer; }
+.view-tabs button[aria-selected="true"] { background: var(--surface); box-shadow: var(--shadow); font-weight: 700; }
+
+main.wrap { padding-block: 16px 48px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 20px; align-items: start; }
+.list { display: grid; gap: 22px; min-width: 0; }
+.summary { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; align-items: center; color: var(--muted); font-size: .9rem; }
+.summary strong { color: var(--ink); }
+.group h2 { font: 700 1.05rem/1.2 var(--font-display); margin: 0 0 10px; display: flex; align-items: baseline; gap: 10px; }
+.group h2 small { font: 400 .8rem var(--font-body); color: var(--muted); }
+.stop { display: grid; gap: 10px; margin-bottom: 14px; }
+.stop-head { display: flex; align-items: center; gap: 8px; font-size: .85rem; color: var(--muted); }
+.booth { font-family: var(--font-mono); font-weight: 700; color: var(--ink); background: var(--surface-2); border: 1px solid var(--line); border-radius: 6px; padding: 1px 7px; font-size: .8rem; }
+.stop-head button { margin-left: auto; }
+
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px; display: grid; grid-template-columns: 128px minmax(0, 1fr); gap: 14px; box-shadow: var(--shadow); scroll-margin-top: calc(env(safe-area-inset-top, 0px) + var(--bar-h, 150px) + 12px); }
+.card.flash { outline: 3px solid var(--accent); outline-offset: 2px; }
+.thumb { width: 128px; aspect-ratio: 16 / 9; border-radius: 8px; object-fit: cover; background: var(--surface-2); display: block; max-width: 100%; }
+.thumb.empty { display: grid; place-items: center; color: var(--muted); font-size: .75rem; }
+.card-body { min-width: 0; display: grid; gap: 6px; }
+.card-top { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; }
+.card h3 { margin: 0; font: 700 1.1rem/1.25 var(--font-display); text-wrap: balance; }
+.card h3 a { color: var(--ink); text-decoration: none; }
+.card h3 a:hover { text-decoration: underline; }
+.card h3 svg { width: 12px; height: 12px; margin-left: 4px; color: var(--muted); vertical-align: 1px; }
+.year { color: var(--muted); font-family: var(--font-mono); font-size: .8rem; }
+.credits { font-size: .875rem; color: var(--muted); }
+.credits b { color: var(--ink); font-weight: 700; }
+.facts { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: .875rem; }
+.facts span { display: inline-flex; gap: 5px; align-items: center; }
+.facts svg { width: 15px; height: 15px; color: var(--muted); }
+.facts .lib { display: inline-flex; gap: 5px; align-items: center; border: 1px solid var(--accent); color: var(--accent); background: none; border-radius: 999px; padding: 1px 9px; font: 700 .8rem var(--font-body); cursor: pointer; }
+.facts .lib svg { color: currentColor; }
+.facts .lib:hover { background: var(--surface-2); }
+.people { display: flex; flex-wrap: wrap; gap: 5px; }
+.person { font-size: .8rem; font-weight: 700; padding: 1px 9px; border-radius: 999px; color: var(--c); border: 1.5px solid var(--c); }
+.tags { display: flex; flex-wrap: wrap; gap: 4px; }
+.tag { font-size: .75rem; padding: 1px 7px; border-radius: 5px; background: var(--surface-2); color: var(--muted); border: 1px solid var(--line); }
+.tag.mech { border-style: dashed; }
+.desc { font-size: .9rem; margin: 0; }
+details.more summary { cursor: pointer; color: var(--accent); font-size: .85rem; }
+details.more div { font-size: .875rem; color: var(--ink); white-space: pre-line; max-height: 22em; overflow: auto; margin-top: 6px; padding-right: 6px; }
+.where { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: .85rem; }
+.where button { border: 1px solid var(--line); background: var(--surface-2); border-radius: 6px; padding: 2px 8px; cursor: pointer; font-family: var(--font-mono); font-size: .78rem; font-weight: 700; }
+.where button:hover { border-color: var(--accent); color: var(--accent); }
+.where .off { color: var(--muted); font-style: italic; }
+.check { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; font-size: .85rem; font-weight: 700; color: var(--muted); cursor: pointer; padding: 4px 2px; user-select: none; }
+.check input { width: 20px; height: 20px; margin: 0; accent-color: var(--accent); cursor: pointer; }
+.card.is-checked { opacity: .55; box-shadow: none; }
+.card.is-checked h3 a { text-decoration: line-through; text-decoration-thickness: 2px; }
+.card.is-checked .check { color: var(--accent); }
+.done-group h2 { color: var(--muted); }
+.toggle { display: inline-flex; align-items: center; gap: 6px; font-size: .875rem; cursor: pointer; }
+.toggle input { width: 18px; height: 18px; margin: 0; accent-color: var(--accent); }
+.toast { position: fixed; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 30; display: flex; align-items: center; gap: 12px; max-width: calc(100vw - 32px); background: var(--ink); color: var(--surface); border-radius: 10px; padding: 10px 14px; box-shadow: var(--shadow); font-size: .9rem; }
+.toast[hidden] { display: none; }
+.toast button { background: none; border: 0; color: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; padding: 4px; }
+.empty-state { background: var(--surface); border: 1px dashed var(--line); border-radius: 12px; padding: 28px; text-align: center; color: var(--muted); }
+
+.map-panel { position: sticky; top: calc(env(safe-area-inset-top, 0px) + var(--bar-h, 150px) + 12px); background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); overflow: hidden; min-width: 0; }
+.map-tools { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 8px; border-bottom: 1px solid var(--line); }
+.map-tabs { display: flex; gap: 4px; flex-wrap: wrap; }
+.map-tabs button { border: 1px solid var(--line); background: var(--surface-2); padding: 4px 10px; border-radius: 7px; cursor: pointer; font-size: .875rem; }
+.map-tabs button[aria-selected="true"] { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+.map-tabs .n { font-family: var(--font-mono); font-size: .72rem; opacity: .7; margin-left: 4px; }
+.zoom { margin-left: auto; display: flex; gap: 4px; }
+.zoom button { width: 32px; height: 32px; border: 1px solid var(--line); background: var(--surface-2); border-radius: 7px; cursor: pointer; font-weight: 700; }
+.map-scroll { overflow: auto; max-height: calc(100vh - var(--bar-h, 150px) - 90px); background: #e9e4ef; position: relative; }
+.map-canvas { position: relative; width: calc(var(--zoom, 1) * 100%); }
+.map-canvas img { display: block; width: 100%; max-width: none; height: auto; user-select: none; }
+.pin { position: absolute; transform: translate(-50%, -50%); min-width: 24px; height: 24px; padding: 0 5px; border-radius: 999px; border: 2px solid var(--pin-ring); background: var(--pin); color: #fff; font: 700 12px/20px var(--font-mono); text-align: center; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,.35); }
+.pin.active { z-index: 3; animation: pulse 1.2s ease-out 3; transform: translate(-50%, -50%) scale(1.25); }
+.pin.done { background: #8a8794; }
+.pin.library { display: inline-flex; align-items: center; gap: 3px; background: var(--surface); color: var(--accent); border-color: var(--accent); }
+.pin.library svg { width: 13px; height: 13px; }
+.popover li.done button { text-decoration: line-through; opacity: .7; }
+@keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(47,85,212,.7);} 100% { box-shadow: 0 0 0 16px rgba(47,85,212,0);} }
+@media (prefers-reduced-motion: reduce) { .pin.active { animation: none; } }
+.popover { position: absolute; z-index: 4; width: min(280px, 80vw); background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 10px; box-shadow: var(--shadow); padding: 10px 12px; font-size: .875rem; }
+.popover h4 { margin: 0 0 6px; font: 700 .95rem var(--font-display); display: flex; gap: 8px; align-items: baseline; }
+.popover h4 small { font: 400 .75rem var(--font-body); color: var(--muted); }
+.popover ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; }
+.popover li button { background: none; border: 0; padding: 0; text-align: left; cursor: pointer; color: var(--accent); text-decoration: underline; }
+.popover .x { position: absolute; top: 4px; right: 6px; border: 0; background: none; cursor: pointer; font-size: 1.1rem; color: var(--muted); }
+.map-note { padding: 8px 10px; font-size: .8rem; color: var(--muted); border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 4px 14px; }
+.legend { display: inline-flex; align-items: center; gap: 5px; }
+.legend i { width: 11px; height: 11px; border-radius: 50%; background: var(--c); display: inline-block; }
+
+.sheet { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
+.sheet b { font-family: var(--font-display); }
+.btn { border: 0; background: var(--accent); color: var(--accent-ink); padding: 8px 14px; border-radius: 8px; cursor: pointer; font-weight: 700; }
+.btn[disabled] { opacity: .6; cursor: progress; }
+.sheet .status { color: var(--muted); font-size: .85rem; }
+
+@media (max-width: 1000px) {
+  .view-tabs { display: inline-flex; }
+  main.wrap { grid-template-columns: minmax(0, 1fr); }
+  body[data-view="list"] .map-panel { display: none; }
+  body[data-view="map"] .list { display: none; }
+  .map-panel { position: static; }
+  .map-scroll { max-height: none; }
+}
+@media (max-width: 700px) {
+  .bar .wrap { padding-block: 8px; gap: 8px; }
+  h1 { font-size: 1.15rem; }
+  .title-row { flex-wrap: nowrap; align-items: center; }
+  .bar .meta { display: none; }
+  .summary-meta { display: block; font-size: .8rem; }
+  .search input { padding-block: 9px; font-size: 16px; }
+  .filter-panel { max-height: calc(100vh - var(--bar-h, 120px)); max-height: 65dvh; overflow-y: auto; padding-bottom: 4px; }
+  .selects { display: grid; grid-template-columns: 1fr 1fr; }
+  .selects select { width: 100%; font-size: 16px; }
+  .chips .label { flex-basis: 100%; }
+  .chip { padding-block: 6px; }
+  .panel-actions .done { display: inline-block; }
+  main.wrap { padding-block: 12px 40px; }
+  .list { gap: 16px; }
+  .sheet { padding: 10px 12px; }
+  .sheet select { flex: 1 1 140px; }
+  .card { grid-template-columns: 84px minmax(0, 1fr); gap: 10px; padding: 10px; }
+  .thumb { width: 84px; }
+  .card h3 { font-size: 1rem; }
+  .tags .mech { display: none; }
+  .where button { padding: 6px 10px; }
+  .map-panel { border-radius: 10px; }
+  .map-scroll { height: calc(100vh - var(--bar-h, 120px) - 120px); height: calc(100dvh - var(--bar-h, 120px) - 120px); min-height: 320px; }
+  .pin { min-width: 22px; height: 22px; font-size: 11px; line-height: 18px; }
+  .popover { position: fixed; left: max(12px, env(safe-area-inset-left, 0px)) !important; right: max(12px, env(safe-area-inset-right, 0px)); top: auto !important; bottom: calc(12px + env(safe-area-inset-bottom, 0px)) !important; width: auto; max-height: 45vh; overflow-y: auto; z-index: 20; }
+  .popover li button { padding: 4px 0; }
+}
+</style>
+
+<header class="bar" id="bar">
+  <div class="wrap">
+    <div class="title-row">
+      <h1>PAXU 2026 <span>Game Scout</span></h1>
+      <div class="meta" id="meta">Loading the preview…</div>
+      <div class="view-tabs" role="tablist" aria-label="View">
+        <button id="tab-list" role="tab" aria-selected="true">List</button>
+        <button id="tab-map" role="tab" aria-selected="false">Map</button>
+      </div>
+    </div>
+    <div class="controls">
+      <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="q" type="search" placeholder="Search games, publishers, designers…" aria-label="Search"></label>
+      <button class="filters-toggle" id="filters-toggle" aria-expanded="true" aria-controls="filter-panel">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>
+        Filters<span class="badge" id="filter-count" hidden></span>
+      </button>
+    </div>
+    <div class="filter-panel" id="filter-panel">
+      <div class="selects">
+        <select id="f-location" aria-label="Location"><option value="">All locations</option></select>
+        <select id="f-publisher" aria-label="Publisher"><option value="">All publishers</option></select>
+        <select id="f-players" aria-label="Player count"><option value="">Any player count</option></select>
+        <select id="f-sort" aria-label="Sort"><option value="location">Sort: location</option><option value="name">Sort: name</option></select>
+      </div>
+      <div class="chips" id="people-chips"><span class="label">Who</span></div>
+      <div class="panel-actions">
+        <label class="toggle"><input type="checkbox" id="f-hide-checked"> Hide seen games</label>
+        <label class="toggle"><input type="checkbox" id="f-library"> Only games in the Game Library</label>
+        <button class="linkish" id="reset">Clear filters</button>
+        <button class="btn done" id="filters-done">Show games</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="list" id="list" aria-label="Games">
+    <div class="sheet" id="sheet">
+      <b>Player sheet</b>
+      <select id="sheet-person" aria-label="Person for the sheet"></select>
+      <button class="btn" id="sheet-btn">Download PDF</button>
+      <span class="status" id="sheet-status">A map with numbered booths and a checklist of that person's games.</span>
+    </div>
+    <div class="summary" id="summary"></div>
+    <div id="groups"></div>
+    <div id="done-groups"></div>
+  </section>
+
+  <aside class="map-panel" id="map-panel" aria-label="Convention map">
+    <div class="map-tools">
+      <div class="map-tabs" id="map-tabs" role="tablist"></div>
+      <div class="zoom">
+        <button id="zoom-out" aria-label="Zoom out">−</button>
+        <button id="zoom-in" aria-label="Zoom in">+</button>
+      </div>
+    </div>
+    <div class="map-scroll" id="map-scroll">
+      <div class="map-canvas" id="map-canvas"><img id="map-img" alt=""></div>
+    </div>
+    <div class="map-note" id="map-note"></div>
+  </aside>
+</main>
+<div class="toast" id="toast" role="status" hidden><span id="toast-text"></span><button id="toast-undo">Undo</button></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+const ICON = {
+  ext: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>',
+  players: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="9" cy="7" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="8" r="2.4"/><path d="M16 14c2.8 0 5 2.2 5 5"/></svg>',
+  library: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H10v16H5.5A1.5 1.5 0 0 1 4 18.5z"/><path d="M10 4h4.5A1.5 1.5 0 0 1 16 5.5V20h-6"/><path d="m16 6 3.2-.9a1 1 0 0 1 1.2.7l.1.4-3.9 14.4"/><path d="M6.5 8h1M12.5 8h1"/></svg>',
+  time: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+};
+const GROUP_ORDER = ["Expo Hall B", "Expo Hall A", "Gaming Hall", "Meeting Rooms", "First Look", "Other areas", "No location yet"];
+const PEOPLE_VARS = ["--p1", "--p2", "--p3", "--p4", "--p5", "--p6"];
+const NARROW = window.matchMedia("(max-width: 700px)");
+
+let DATA = null;
+const state = { q: "", location: "", publisher: "", players: "", sort: "location", people: new Set(), map: "expo", zoom: NARROW.matches ? 2 : 1, activeSpot: null, hideChecked: false, libraryOnly: false };
+const CHECKED_KEY = "paxu2026-game-scout:checked";
+const checked = loadChecked();
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const cssVar = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+const personVar = (p) => PEOPLE_VARS[DATA.people.indexOf(p) % PEOPLE_VARS.length];
+
+function loadChecked() {
+  try { return new Set(JSON.parse(localStorage.getItem(CHECKED_KEY) || "[]")); } catch { return new Set(); }
+}
+function saveChecked() {
+  try { localStorage.setItem(CHECKED_KEY, JSON.stringify([...checked])); } catch {}
+}
+function adoptMergedChecks() {
+  // A game listed twice in the preview keeps one id; a mark made on the dropped id carries over.
+  let changed = false;
+  for (const g of DATA.games) {
+    if (!checked.has(g.id) && (g.mergedIds || []).some((id) => checked.has(id))) { checked.add(g.id); changed = true; }
+  }
+  if (changed) saveChecked();
+}
+function setChecked(id, on) {
+  on ? checked.add(id) : checked.delete(id);
+  saveChecked();
+}
+
+function groupOf(spot) {
+  if (!spot) return "No location yet";
+  if (spot.group === "Expo Hall") return spot.detail ? "Expo " + spot.detail : "Expo Hall A";
+  return spot.group;
+}
+function primarySpot(game) { return game.spots.map((id) => DATA.spots[id]).find((s) => s.map) || DATA.spots[game.spots[0]] || null; }
+// With a location filter on, a game at several spots is listed at the spot in that location.
+function listSpot(game) {
+  if (state.location) {
+    const inFilter = game.spots.map((id) => DATA.spots[id]).find((s) => groupOf(s) === state.location);
+    if (inFilter) return inFilter;
+  }
+  return primarySpot(game);
+}
+function range(a, b, unit = "") { if (!a && !b) return "—"; if (!b || a === b) return `${a || b}${unit}`; return `${a}–${b}${unit}`; }
+
+function matches(game) {
+  if (state.people.size && !game.people.some((p) => state.people.has(p))) return false;
+  if (state.publisher && !game.publishers.includes(state.publisher)) return false;
+  if (state.location && groupOf(listSpot(game)) !== state.location) return false;
+  if (state.players) {
+    const n = Number(state.players);
+    const min = game.minPlayers || 1, max = game.maxPlayers || min;
+    if (n === 9 ? max < 9 : !(min <= n && n <= max)) return false;
+  }
+  if (state.q) {
+    const hay = [game.name, game.publishers.join(" "), game.designers.join(" "), game.categories.join(" "), game.mechanics.join(" "), game.summary, game.description, game.people.join(" "), game.spots.map((s) => DATA.spots[s].label).join(" ")].join(" ").toLowerCase();
+    if (!state.q.toLowerCase().split(/\s+/).filter(Boolean).every((w) => hay.includes(w))) return false;
+  }
+  return true;
+}
+
+function sortGames(games) {
+  const bySpot = (g) => { const s = listSpot(g); return s ? [GROUP_ORDER.indexOf(groupOf(s)), s.order[1], s.id] : [99, 0, ""]; };
+  return games.slice().sort((a, b) => {
+    if (state.sort === "name") return a.name.localeCompare(b.name);
+    const ka = bySpot(a), kb = bySpot(b);
+    return ka[0] - kb[0] || ka[1] - kb[1] || ka[2].localeCompare(kb[2]) || a.name.localeCompare(b.name);
+  });
+}
+
+function cardHTML(g) {
+  const thumb = g.thumb ? `<img class="thumb" src="${esc(g.thumb)}" alt="" loading="lazy">` : `<div class="thumb empty">No image</div>`;
+  const where = g.spots.length
+    ? g.spots.map((id) => { const s = DATA.spots[id]; return s.map ? `<button data-spot="${esc(id)}" title="Show on the ${esc(DATA.maps[s.map].title)} map">${esc(s.label)}</button>` : `<span class="off">${esc(s.label)} (not on a map)</span>`; }).join("")
+    : `<span class="off">No booth found yet</span>`;
+  const people = g.people.map((p) => `<span class="person" style="--c: var(${personVar(p)})">${esc(p)}</span>`).join("");
+  const tags = g.categories.map((c) => `<span class="tag">${esc(c)}</span>`).join("") + g.mechanics.map((m) => `<span class="tag mech">${esc(m)}</span>`).join("");
+  const more = g.description && g.description !== g.summary ? `<details class="more"><summary>Full description</summary><div>${esc(g.description)}</div></details>` : "";
+  const isChecked = checked.has(g.id);
+  return `<article class="card${isChecked ? " is-checked" : ""}" id="game-${esc(g.id)}">
+    ${thumb}
+    <div class="card-body">
+      <div class="card-top">
+        <h3><a href="${esc(g.url)}" target="_blank" rel="noopener">${esc(g.name)}${ICON.ext}</a></h3>
+        ${g.year ? `<span class="year">${esc(g.year)}</span>` : ""}
+        <label class="check"><input type="checkbox" data-check="${esc(g.id)}"${isChecked ? " checked" : ""}> Seen</label>
+      </div>
+      <div class="credits"><b>${esc(g.publishers.slice(0, 2).join(", ") || "Unknown publisher")}</b>${g.designers.length ? " · " + esc(g.designers.join(", ")) : ""}</div>
+      <div class="facts"><span>${ICON.players}${range(g.minPlayers, g.maxPlayers)} players</span><span>${ICON.time}${range(g.minTime, g.maxTime, " min")}</span>${g.inLibrary ? `<button class="lib" data-spot="library" title="This game is in the PAX Unplugged Game Library. Show the library on the map.">${ICON.library}Game Library</button>` : ""}</div>
+      <div class="people">${people}</div>
+      ${g.summary ? `<p class="desc">${esc(g.summary)}</p>` : ""}
+      ${more}
+      ${tags ? `<div class="tags">${tags}</div>` : ""}
+      <div class="where">${where}</div>
+    </div>
+  </article>`;
+}
+
+function renderList(visible, done) {
+  const people = state.people.size ? ` for ${[...state.people].join(" or ")}` : "";
+  const doneNote = checked.size ? ` · ${checked.size} seen${state.hideChecked ? " (hidden)" : ""}` : "";
+  $("summary").innerHTML = `<span>Showing <strong>${visible.length + done.length}</strong> of ${DATA.games.length} games${esc(people)}${esc(doneNote)}</span><span class="summary-meta">${$("meta").innerHTML}</span>`;
+  $("done-groups").innerHTML = done.length ? `<section class="group done-group"><h2>Seen <small>${done.length} game${done.length === 1 ? "" : "s"}</small></h2><div class="stop">${done.map(cardHTML).join("")}</div></section>` : "";
+  if (!visible.length) { $("groups").innerHTML = done.length ? "" : `<div class="empty-state">No games match these filters. Clear a filter or try a different search.</div>`; return; }
+  if (state.sort !== "location") { $("groups").innerHTML = `<div class="stop">${visible.map(cardHTML).join("")}</div>`; return; }
+  let out = "", currentGroup = null, currentSpot = undefined;
+  for (const g of visible) {
+    const spot = listSpot(g), group = groupOf(spot);
+    if (group !== currentGroup) {
+      if (currentGroup !== null) out += `</div></section>`;
+      const count = visible.filter((x) => groupOf(listSpot(x)) === group).length;
+      out += `<section class="group"><h2>${esc(group)} <small>${count} game${count === 1 ? "" : "s"}</small></h2><div>`;
+      currentGroup = group; currentSpot = undefined;
+    }
+    const spotId = spot ? spot.id : "none";
+    if (spotId !== currentSpot) {
+      if (currentSpot !== undefined) out += `</div>`;
+      const pubs = [...new Set(visible.filter((x) => (listSpot(x)?.id || "none") === spotId).map((x) => x.exhibitor || x.publishers[0]).filter(Boolean))];
+      out += `<div class="stop"><div class="stop-head">${spot ? `<span class="booth">${esc(spot.label)}</span>` : ""}<span>${esc(pubs.join(", "))}</span>${spot && spot.map ? `<button class="linkish" data-spot="${esc(spot.id)}">Show on map</button>` : ""}</div>`;
+      currentSpot = spotId;
+    }
+    out += cardHTML(g);
+  }
+  out += `</div></div></section>`;
+  $("groups").innerHTML = out;
+}
+
+function renderMap(visible) {
+  const perSpot = {};
+  for (const g of visible) for (const id of g.spots) (perSpot[id] ||= []).push(g);
+  const libraryGames = visible.filter((g) => g.inLibrary);
+  const perMap = {};
+  for (const id in perSpot) { const s = DATA.spots[id]; if (s.map) perMap[s.map] = (perMap[s.map] || 0) + 1; }
+  $("map-tabs").innerHTML = Object.entries(DATA.maps).map(([id, m]) => `<button role="tab" data-map="${id}" aria-selected="${id === state.map}">${esc(m.title)}<span class="n">${perMap[id] || 0}</span></button>`).join("");
+  const img = $("map-img");
+  const src = DATA.maps[state.map].image;
+  if (img.getAttribute("src") !== src) { img.src = src; img.alt = DATA.maps[state.map].title + " map"; }
+  $("map-canvas").style.setProperty("--zoom", state.zoom);
+  $("map-canvas").querySelectorAll(".pin, .popover").forEach((el) => el.remove());
+  for (const [id, games] of Object.entries(perSpot)) {
+    const s = DATA.spots[id];
+    if (s.map !== state.map) continue;
+    const open = games.filter((g) => !checked.has(g.id)).length;
+    const pin = document.createElement("button");
+    pin.className = "pin" + (open ? "" : " done") + (state.activeSpot === id ? " active" : "");
+    pin.style.left = s.x * 100 + "%"; pin.style.top = s.y * 100 + "%";
+    pin.textContent = open || "✓";
+    pin.dataset.pin = id;
+    pin.setAttribute("aria-label", `${s.label}: ${open} of ${games.length} game${games.length === 1 ? "" : "s"} not seen yet`);
+    $("map-canvas").appendChild(pin);
+  }
+  if (libraryGames.length && DATA.library.map === state.map) {
+    const open = libraryGames.filter((g) => !checked.has(g.id)).length;
+    const pin = document.createElement("button");
+    pin.className = "pin library" + (state.activeSpot === "library" ? " active" : "");
+    pin.style.left = DATA.library.x * 100 + "%"; pin.style.top = DATA.library.y * 100 + "%";
+    pin.innerHTML = ICON.library + (open || "✓");
+    pin.dataset.pin = "library";
+    pin.setAttribute("aria-label", `Game Library: ${open} of your games here not seen yet`);
+    $("map-canvas").appendChild(pin);
+  }
+  const offMap = visible.filter((g) => !g.spots.some((id) => DATA.spots[id].map)).map((g) => g.name);
+  $("map-note").innerHTML = `<span>The number on a pin is how many games at that spot are not seen yet. A grey pin means all its games are seen. Tap a pin to see its games.</span>` + (state.map === DATA.library.map && libraryGames.length ? `<span>The pin with a book is the Game Library: you can borrow these games to play.</span>` : "") + (offMap.length ? `<span>Not on a map: ${esc(offMap.join(", "))}</span>` : "");
+  if (state.activeSpot === "library" && libraryGames.length && DATA.library.map === state.map) openPopover("library", libraryGames);
+  else if (state.activeSpot && perSpot[state.activeSpot] && DATA.spots[state.activeSpot].map === state.map) openPopover(state.activeSpot, perSpot[state.activeSpot]);
+}
+
+function openPopover(id, games) {
+  $("map-canvas").querySelectorAll(".popover").forEach((el) => el.remove());
+  const s = DATA.spots[id];
+  const pop = document.createElement("div");
+  pop.className = "popover";
+  pop.innerHTML = `<button class="x" aria-label="Close">×</button><h4>${esc(s.label)} <small>${esc([s.group, s.detail].filter((t) => t && t !== s.label).join(" · "))}</small></h4><ul>${games.map((g) => `<li${checked.has(g.id) ? ' class="done"' : ""}><button data-game="${esc(g.id)}">${esc(g.name)}</button> <span class="meta">${esc(g.people.join(", "))}</span></li>`).join("")}</ul>`;
+  pop.style.left = `min(calc(${s.x * 100}% + 16px), calc(100% - 290px))`;
+  pop.style.top = `calc(${s.y * 100}% + 16px)`;
+  if (s.x > 0.7) pop.style.left = `calc(${s.x * 100}% - 296px)`;
+  if (s.y > 0.7) { pop.style.top = ""; pop.style.bottom = `calc(${(1 - s.y) * 100}% + 16px)`; }
+  $("map-canvas").appendChild(pop);
+}
+
+function render() {
+  const visible = sortGames(DATA.games.filter(matches).filter((g) => !(state.hideChecked && checked.has(g.id))).filter((g) => !state.libraryOnly || g.inLibrary));
+  renderList(visible.filter((g) => !checked.has(g.id)), visible.filter((g) => checked.has(g.id)));
+  renderMap(visible);
+  document.querySelectorAll("#people-chips .chip").forEach((c) => c.setAttribute("aria-pressed", state.people.has(c.dataset.person)));
+  const active = [state.location, state.publisher, state.players, state.hideChecked, state.libraryOnly].filter(Boolean).length + state.people.size;
+  $("filter-count").hidden = !active;
+  $("filter-count").textContent = active;
+}
+
+let toastUndo = null, toastTimer = null;
+function showToast(text, undo) {
+  $("toast-text").textContent = text;
+  toastUndo = undo;
+  $("toast").hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(hideToast, 5000);
+}
+function hideToast() { $("toast").hidden = true; toastUndo = null; }
+
+function setFiltersOpen(open) {
+  $("filter-panel").hidden = !open;
+  $("filters-toggle").setAttribute("aria-expanded", open);
+}
+
+function setView(view) {
+  document.body.dataset.view = view;
+  $("tab-list").setAttribute("aria-selected", view === "list");
+  $("tab-map").setAttribute("aria-selected", view === "map");
+}
+
+function showSpot(id) {
+  const s = DATA.spots[id];
+  if (!s || !s.map) return;
+  state.map = s.map; state.activeSpot = id;
+  if (window.matchMedia("(max-width: 1000px)").matches) setView("map");
+  render();
+  const pin = $("map-canvas").querySelector(`[data-pin="${CSS.escape(id)}"]`);
+  if (pin) {
+    const scroller = $("map-scroll");
+    scroller.scrollTo({ left: pin.offsetLeft - scroller.clientWidth / 2, top: pin.offsetTop - scroller.clientHeight / 2, behavior: "smooth" });
+  }
+}
+
+function showGame(id) {
+  if (window.matchMedia("(max-width: 1000px)").matches) setView("list");
+  const card = $("game-" + id);
+  if (!card) return;
+  card.scrollIntoView({ behavior: "smooth", block: "start" });
+  card.classList.add("flash");
+  setTimeout(() => card.classList.remove("flash"), 1800);
+}
+
+function buildControls() {
+  const groups = GROUP_ORDER.filter((g) => DATA.games.some((x) => x.spots.length ? x.spots.some((id) => groupOf(DATA.spots[id]) === g) : g === "No location yet"));
+  $("f-location").innerHTML += groups.map((g) => `<option>${esc(g)}</option>`).join("");
+  const pubs = [...new Set(DATA.games.flatMap((g) => g.publishers))].sort((a, b) => a.localeCompare(b));
+  $("f-publisher").innerHTML += pubs.map((p) => `<option>${esc(p)}</option>`).join("");
+  $("f-players").innerHTML += [1, 2, 3, 4, 5, 6, 7, 8].map((n) => `<option value="${n}">Plays ${n}</option>`).join("") + `<option value="9">Plays 9+</option>`;
+  const count = (p) => DATA.games.filter((g) => g.people.includes(p)).length;
+  $("people-chips").insertAdjacentHTML("beforeend", DATA.people.map((p) => `<button class="chip" data-person="${esc(p)}" aria-pressed="false" style="--c: var(${personVar(p)})"><span class="dot"></span>${esc(p)}<span class="n">${count(p)}</span></button>`).join(""));
+  $("sheet-person").innerHTML = DATA.people.map((p) => `<option>${esc(p)}</option>`).join("");
+  const updated = new Date(DATA.generatedAt);
+  const firstLook = DATA.firstLookOnlyCount ? ` + ${DATA.firstLookOnlyCount} from First Look` : "";
+  $("meta").innerHTML = `${DATA.reviewedCount} picked from ${DATA.previewGameCount} in the <a href="${esc(DATA.previewUrl)}" target="_blank" rel="noopener">BGG preview</a>${firstLook} · updated ${updated.toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}`;
+}
+
+function wire() {
+  $("q").addEventListener("input", (e) => { state.q = e.target.value.trim(); render(); });
+  for (const [el, key] of [["f-location", "location"], ["f-publisher", "publisher"], ["f-players", "players"], ["f-sort", "sort"]]) $(el).addEventListener("change", (e) => { state[key] = e.target.value; render(); });
+  $("people-chips").addEventListener("click", (e) => {
+    const chip = e.target.closest(".chip"); if (!chip) return;
+    const p = chip.dataset.person; state.people.has(p) ? state.people.delete(p) : state.people.add(p);
+    if (state.people.size === 1) $("sheet-person").value = [...state.people][0];
+    render();
+  });
+  $("filters-toggle").addEventListener("click", () => setFiltersOpen($("filter-panel").hidden));
+  $("filters-done").addEventListener("click", () => { setFiltersOpen(false); window.scrollTo({ top: 0 }); });
+  $("reset").addEventListener("click", () => {
+    Object.assign(state, { q: "", location: "", publisher: "", players: "", people: new Set(), activeSpot: null, hideChecked: false, libraryOnly: false });
+    $("q").value = ""; ["f-location", "f-publisher", "f-players"].forEach((id) => ($(id).value = ""));
+    $("f-hide-checked").checked = false;
+    $("f-library").checked = false;
+    render();
+  });
+  $("list").addEventListener("click", (e) => { const b = e.target.closest("[data-spot]"); if (b) showSpot(b.dataset.spot); });
+  $("list").addEventListener("change", (e) => {
+    const box = e.target.closest("[data-check]"); if (!box) return;
+    const id = box.dataset.check, on = box.checked, game = DATA.games.find((g) => g.id === id);
+    setChecked(id, on);
+    render();
+    showToast(`${on ? "Marked as seen:" : "Marked as not seen:"} ${game.name}`, () => { setChecked(id, !on); render(); });
+  });
+  $("f-hide-checked").addEventListener("change", (e) => { state.hideChecked = e.target.checked; render(); });
+  $("f-library").addEventListener("change", (e) => { state.libraryOnly = e.target.checked; render(); });
+  $("toast-undo").addEventListener("click", () => { const undo = toastUndo; hideToast(); if (undo) undo(); });
+  $("map-tabs").addEventListener("click", (e) => { const b = e.target.closest("[data-map]"); if (b) { state.map = b.dataset.map; state.activeSpot = null; render(); } });
+  $("map-canvas").addEventListener("click", (e) => {
+    const pin = e.target.closest("[data-pin]");
+    if (pin) { state.activeSpot = pin.dataset.pin; render(); return; }
+    const game = e.target.closest("[data-game]");
+    if (game) { showGame(game.dataset.game); return; }
+    if (e.target.closest(".x")) { state.activeSpot = null; render(); }
+  });
+  $("zoom-in").addEventListener("click", () => { state.zoom = Math.min(3, +(state.zoom + 0.5).toFixed(1)); render(); });
+  $("zoom-out").addEventListener("click", () => { state.zoom = Math.max(1, +(state.zoom - 0.5).toFixed(1)); render(); });
+  $("tab-list").addEventListener("click", () => setView("list"));
+  $("tab-map").addEventListener("click", () => setView("map"));
+  $("sheet-btn").addEventListener("click", downloadSheet);
+  const syncBar = () => document.documentElement.style.setProperty("--bar-h", $("bar").offsetHeight + "px");
+  new ResizeObserver(syncBar).observe($("bar"));
+}
+
+/* ---------- Player sheet PDF ---------- */
+const pdfText = (s) => String(s ?? "").normalize("NFKD").replace(/[̀-ͯ]/g, "").replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/[–—]/g, "-").replace(/[^\x20-\x7E]/g, "");
+
+async function imageData(url) {
+  const blob = await fetch(url).then((r) => { if (!r.ok) throw new Error("map " + r.status); return r.blob(); });
+  const bitmap = await createImageBitmap(blob);
+  const canvas = document.createElement("canvas");
+  canvas.width = bitmap.width; canvas.height = bitmap.height;
+  canvas.getContext("2d").drawImage(bitmap, 0, 0);
+  return { url: canvas.toDataURL("image/jpeg", 0.85), w: bitmap.width, h: bitmap.height };
+}
+
+function sheetStops(person) {
+  const games = sortGames(DATA.games.filter((g) => g.people.includes(person))).map((g) => ({ g, s: primarySpot(g) }));
+  const stops = [];
+  for (const { g, s } of games) {
+    const key = s ? s.id : "none";
+    let stop = stops.find((x) => x.key === key);
+    if (!stop) stops.push((stop = { key, spot: s, games: [] }));
+    stop.games.push(g);
+  }
+  stops.sort((a, b) => {
+    const ka = a.spot ? [GROUP_ORDER.indexOf(groupOf(a.spot)), a.spot.order[1]] : [99, 0];
+    const kb = b.spot ? [GROUP_ORDER.indexOf(groupOf(b.spot)), b.spot.order[1]] : [99, 0];
+    return ka[0] - kb[0] || ka[1] - kb[1];
+  });
+  stops.forEach((st, i) => (st.n = i + 1));
+  return stops;
+}
+
+const PDF_PIN = [47, 85, 212];
+const PDF_PERSON = ["#2563eb", "#d97706", "#db2777", "#059669", "#7c3aed", "#0891b2"];
+
+async function downloadSheet() {
+  const person = $("sheet-person").value;
+  const btn = $("sheet-btn"), status = $("sheet-status");
+  btn.disabled = true; status.textContent = "Building the PDF…";
+  try {
+    const downloads = window.claude?.use ? await window.claude.use("downloads") : null;
+    if (!downloads) throw Object.assign(new Error("Downloads are not available in this view."), { code: "unavailable" });
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ orientation: "landscape", unit: "pt", format: "letter" });
+    const stops = sheetStops(person);
+    const personHex = PDF_PERSON[DATA.people.indexOf(person) % PDF_PERSON.length];
+    const mapsUsed = Object.keys(DATA.maps).filter((m) => stops.some((st) => st.spot && st.spot.map === m));
+    let first = true;
+    for (const m of mapsUsed) {
+      if (!first) doc.addPage("letter", "landscape");
+      first = false;
+      const W = doc.internal.pageSize.getWidth(), H = doc.internal.pageSize.getHeight();
+      doc.setFont("helvetica", "bold"); doc.setFontSize(18); doc.setTextColor(personHex);
+      doc.text(pdfText(person), 36, 40);
+      doc.setTextColor(23, 33, 43); doc.text(pdfText(" - " + DATA.maps[m].title), 36 + doc.getTextWidth(pdfText(person)), 40);
+      doc.setFont("helvetica", "normal"); doc.setFontSize(9); doc.setTextColor(90, 104, 118);
+      doc.text("PAX Unplugged 2026 - pin numbers match the checklist.", 36, 56);
+      const img = await imageData(DATA.maps[m].image);
+      const maxW = W - 72, maxH = H - 100;
+      const scale = Math.min(maxW / img.w, maxH / img.h);
+      const iw = img.w * scale, ih = img.h * scale, ix = (W - iw) / 2, iy = 70;
+      doc.addImage(img.url, "JPEG", ix, iy, iw, ih);
+      for (const st of stops.filter((x) => x.spot && x.spot.map === m)) {
+        const cx = ix + st.spot.x * iw, cy = iy + st.spot.y * ih;
+        doc.setDrawColor(255, 255, 255); doc.setLineWidth(1.6); doc.setFillColor(...PDF_PIN);
+        doc.circle(cx, cy, 8.5, "FD");
+        doc.setFont("helvetica", "bold"); doc.setFontSize(8.5); doc.setTextColor(255, 255, 255);
+        doc.text(String(st.n), cx, cy + 3, { align: "center" });
+      }
+    }
+    // Checklist pages
+    doc.addPage("letter", "portrait");
+    const W = doc.internal.pageSize.getWidth(), H = doc.internal.pageSize.getHeight();
+    let y = 48;
+    const header = (cont) => {
+      doc.setFont("helvetica", "bold"); doc.setFontSize(18); doc.setTextColor(personHex);
+      doc.text(pdfText(`${person}'s game list${cont ? " (continued)" : ""}`), 40, y);
+      y += 14; doc.setFont("helvetica", "normal"); doc.setFontSize(9); doc.setTextColor(90, 104, 118);
+      doc.text(pdfText(`${stops.reduce((n, s) => n + s.games.length, 0)} games at ${stops.length} stops, in walking order. Updated ${new Date(DATA.generatedAt).toLocaleDateString()}.`), 40, y);
+      y += 22;
+    };
+    header(false);
+    for (const st of stops) {
+      const need = 22 + st.games.length * 28;
+      if (y + Math.min(need, 80) > H - 40) { doc.addPage("letter", "portrait"); y = 48; header(true); }
+      doc.setFillColor(...PDF_PIN); doc.circle(48, y - 4, 9, "F");
+      doc.setFont("helvetica", "bold"); doc.setFontSize(9); doc.setTextColor(255, 255, 255);
+      doc.text(String(st.n), 48, y - 0.8, { align: "center" });
+      doc.setFontSize(11.5); doc.setTextColor(23, 33, 43);
+      const where = st.spot ? `${st.spot.label}  ${[groupOf(st.spot), st.spot.map ? "" : "(not on map)"].filter(Boolean).join(" ")}` : "No booth found yet";
+      doc.text(pdfText(where), 64, y);
+      const host = [...new Set(st.games.map((g) => g.exhibitor || g.publishers[0]).filter(Boolean))].join(", ");
+      doc.setFont("helvetica", "normal"); doc.setFontSize(9.5); doc.setTextColor(90, 104, 118);
+      doc.text(pdfText(host), W - 40, y, { align: "right" });
+      y += 16;
+      for (const g of st.games) {
+        if (y > H - 50) { doc.addPage("letter", "portrait"); y = 48; header(true); }
+        doc.setDrawColor(90, 104, 118); doc.setLineWidth(0.8); doc.rect(64, y - 8, 9, 9);
+        doc.setFont("helvetica", "bold"); doc.setFontSize(10.5); doc.setTextColor(23, 33, 43);
+        doc.text(pdfText(g.name), 80, y);
+        doc.setFont("helvetica", "normal"); doc.setFontSize(9); doc.setTextColor(90, 104, 118);
+        const others = g.people.filter((p) => p !== person);
+        const line = [g.publishers[0], `${range(g.minPlayers, g.maxPlayers)} players`, range(g.minTime, g.maxTime, " min"), others.length ? "also: " + others.join(", ") : ""].filter(Boolean).join("  |  ");
+        doc.text(pdfText(line), 80, y + 11);
+        y += 27;
+      }
+      y += 6;
+    }
+    const blob = doc.output("blob");
+    await downloads.save({ filename: `PAXU 2026 - ${pdfText(person)}.pdf`, data: blob });
+    status.textContent = `Saved ${person}'s sheet.`;
+  } catch (err) {
+    const code = err && err.code;
+    status.textContent = code === "declined" ? "Download cancelled." : code === "unavailable" || code === "not_granted" ? "Downloads are not available here. Open this page on claude.ai to save sheets." : "Could not build the PDF: " + (err.message || code || err);
+  } finally { btn.disabled = false; }
+}
+
+/* ---------- Start ---------- */
+(async function start() {
+  setView("list");
+  setFiltersOpen(!NARROW.matches);
+  try {
+    DATA = await fetch("data.json").then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); });
+  } catch (err) {
+    $("meta").textContent = "Could not load the game list. Reload the page to try again.";
+    return;
+  }
+  adoptMergedChecks();
+  // The library is a map point, not a game location, so it stays out of the location filter and list groups.
+  DATA.spots.library = DATA.library;
+  buildControls();
+  wire();
+  render();
+  (window.claude?.use ? window.claude.use("downloads") : Promise.resolve(null)).then((d) => { if (!d) { $("sheet-btn").hidden = true; $("sheet-status").textContent = "Open this page on claude.ai to download player sheets."; } }).catch(() => {});
+})();
+</script>

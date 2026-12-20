@@ -1,0 +1,13 @@
+# Convention data holds private shortlists and people's names, and third-party
+# maps and images. It stays on this machine only.
+data/
+input/
+cache/
+dist/
+site/data.json
+site/maps/
+site/thumbs/
+tests/golden/
+
+__pycache__/
+.DS_Store
