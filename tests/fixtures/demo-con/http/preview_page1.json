@@ -1,0 +1,275 @@
+{
+ "data": [
+  {
+   "id": "101",
+   "item": {
+    "id": "9001"
+   },
+   "geekitem": {
+    "item": {
+     "id": "9001",
+     "primaryname": {
+      "name": "Moonlit Orchard"
+     },
+     "yearpublished": "2026",
+     "href": "/boardgame/9001/moonlit-orchard",
+     "links": {
+      "boardgamepublisher": [
+       {
+        "name": "Lantern Games"
+       }
+      ],
+      "boardgamedesigner": [
+       {
+        "name": "Robin Vale"
+       }
+      ],
+      "boardgamecategory": [
+       {
+        "name": "Card Game"
+       }
+      ],
+      "boardgamemechanic": [
+       {
+        "name": "Hand Management"
+       }
+      ]
+     },
+     "minplayers": "2",
+     "maxplayers": "4",
+     "minplaytime": "30",
+     "maxplaytime": "45",
+     "short_description": "A made-up game called Moonlit Orchard.",
+     "images": {}
+    }
+   },
+   "location": "Booth 1001",
+   "publisherids": [
+    "1"
+   ],
+   "imageSets": {
+    "previewthumb": {
+     "src": "https://images.example.test/moonlit.jpg"
+    }
+   },
+   "availabilityStatus": "demo",
+   "msrp": "29.99",
+   "showprice": true
+  },
+  {
+   "id": "102",
+   "item": {
+    "id": "9002"
+   },
+   "geekitem": {
+    "item": {
+     "id": "9002",
+     "primaryname": {
+      "name": "Tidepool Tactics"
+     },
+     "yearpublished": "2025",
+     "href": "/boardgame/9002/tidepool-tactics",
+     "links": {
+      "boardgamepublisher": [
+       {
+        "name": "Salt Cellar"
+       }
+      ],
+      "boardgamedesigner": [
+       {
+        "name": "Kit Marlow"
+       }
+      ],
+      "boardgamecategory": [
+       {
+        "name": "Card Game"
+       }
+      ],
+      "boardgamemechanic": [
+       {
+        "name": "Hand Management"
+       }
+      ]
+     },
+     "minplayers": "1",
+     "maxplayers": "5",
+     "minplaytime": "60",
+     "maxplaytime": "90",
+     "short_description": "A made-up game called Tidepool Tactics.",
+     "images": {}
+    }
+   },
+   "location": "Booth 1002",
+   "publisherids": [
+    "2"
+   ],
+   "imageSets": {},
+   "availabilityStatus": "demo",
+   "msrp": "29.99",
+   "showprice": true
+  },
+  {
+   "id": "103",
+   "item": {
+    "id": "9002"
+   },
+   "geekitem": {
+    "item": {
+     "id": "9002",
+     "primaryname": {
+      "name": "Tidepool Tactics"
+     },
+     "yearpublished": "2025",
+     "href": "/boardgame/9002/tidepool-tactics",
+     "links": {
+      "boardgamepublisher": [
+       {
+        "name": "Salt Cellar"
+       }
+      ],
+      "boardgamedesigner": [
+       {
+        "name": "Kit Marlow"
+       }
+      ],
+      "boardgamecategory": [
+       {
+        "name": "Card Game"
+       }
+      ],
+      "boardgamemechanic": [
+       {
+        "name": "Hand Management"
+       }
+      ]
+     },
+     "minplayers": "1",
+     "maxplayers": "5",
+     "minplaytime": "60",
+     "maxplaytime": "90",
+     "short_description": "A made-up game called Tidepool Tactics.",
+     "images": {}
+    }
+   },
+   "location": "Booth 1003",
+   "publisherids": [
+    "2"
+   ],
+   "imageSets": {},
+   "availabilityStatus": "demo",
+   "msrp": "29.99",
+   "showprice": true
+  },
+  {
+   "id": "104",
+   "item": {
+    "id": "9003"
+   },
+   "geekitem": {
+    "item": {
+     "id": "9003",
+     "primaryname": {
+      "name": "Clockwork Garden"
+     },
+     "yearpublished": "2026",
+     "href": "/boardgame/9003/clockwork-garden",
+     "links": {
+      "boardgamepublisher": [
+       {
+        "name": "Lantern Games"
+       }
+      ],
+      "boardgamedesigner": [
+       {
+        "name": "Robin Vale"
+       }
+      ],
+      "boardgamecategory": [
+       {
+        "name": "Card Game"
+       }
+      ],
+      "boardgamemechanic": [
+       {
+        "name": "Hand Management"
+       }
+      ]
+     },
+     "minplayers": "2",
+     "maxplayers": "2",
+     "minplaytime": "20",
+     "maxplaytime": "20",
+     "short_description": "A made-up game called Clockwork Garden.",
+     "images": {}
+    }
+   },
+   "location": "",
+   "publisherids": [
+    "1"
+   ],
+   "imageSets": {},
+   "availabilityStatus": "demo",
+   "msrp": "29.99",
+   "showprice": true
+  },
+  {
+   "id": "105",
+   "item": {
+    "id": "9004"
+   },
+   "geekitem": {
+    "item": {
+     "id": "9004",
+     "primaryname": {
+      "name": "Unwanted Game"
+     },
+     "yearpublished": "2024",
+     "href": "/boardgame/9004/unwanted-game",
+     "links": {
+      "boardgamepublisher": [
+       {
+        "name": "Salt Cellar"
+       }
+      ],
+      "boardgamedesigner": [
+       {
+        "name": "Kit Marlow"
+       }
+      ],
+      "boardgamecategory": [
+       {
+        "name": "Card Game"
+       }
+      ],
+      "boardgamemechanic": [
+       {
+        "name": "Hand Management"
+       }
+      ]
+     },
+     "minplayers": "3",
+     "maxplayers": "6",
+     "minplaytime": "90",
+     "maxplaytime": "120",
+     "short_description": "A made-up game called Unwanted Game.",
+     "images": {}
+    }
+   },
+   "location": "Booth 1004",
+   "publisherids": [
+    "2"
+   ],
+   "imageSets": {},
+   "availabilityStatus": "demo",
+   "msrp": "29.99",
+   "showprice": true
+  }
+ ],
+ "publisherMap": {
+  "1": "Lantern Games",
+  "2": "Salt Cellar"
+ },
+ "pagination": {
+  "totalPages": 1
+ }
+}

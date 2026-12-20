@@ -1,0 +1,19 @@
+{
+ "games": [
+  {
+   "name": "Tidepool Tactics",
+   "bggId": "9002",
+   "people": [
+    "Jo"
+   ]
+  },
+  {
+   "name": "Lantern Tales",
+   "bggId": "9005",
+   "people": [
+    "Sam",
+    "Jo"
+   ]
+  }
+ ]
+}

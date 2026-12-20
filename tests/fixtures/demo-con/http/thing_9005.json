@@ -1,0 +1,41 @@
+{
+ "item": {
+  "id": "9005",
+  "primaryname": {
+   "name": "Lantern Tales"
+  },
+  "yearpublished": "2026",
+  "href": "/boardgame/9005/lantern-tales",
+  "links": {
+   "boardgamepublisher": [
+    {
+     "name": "Lantern Games"
+    }
+   ],
+   "boardgamedesigner": [
+    {
+     "name": "Robin Vale"
+    }
+   ],
+   "boardgamecategory": [
+    {
+     "name": "Card Game"
+    }
+   ],
+   "boardgamemechanic": [
+    {
+     "name": "Hand Management"
+    }
+   ]
+  },
+  "minplayers": "2",
+  "maxplayers": "6",
+  "minplaytime": "45",
+  "maxplaytime": "60",
+  "short_description": "A made-up game called Lantern Tales.",
+  "images": {
+   "previewthumb": "https://images.example.test/lantern-tales.jpg"
+  },
+  "description": "<p>The rules of Lantern Tales.</p><p>Second paragraph.</p>"
+ }
+}
