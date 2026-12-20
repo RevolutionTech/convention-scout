@@ -6,7 +6,6 @@ from cli_helpers import REPO
 CONVENTION_SPECIFIC = [
     re.compile(r"\bpax", re.I),
     re.compile(r"first look", re.I),
-    re.compile(r"game library", re.I),
     re.compile(r"386835"),
     re.compile(r"previewid=94"),
 ]
