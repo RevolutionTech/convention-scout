@@ -1,4 +1,4 @@
-<title>PAXU 2026 Game Scout</title>
+<title>{{title}} Game Scout</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@500;700&display=swap">
@@ -74,6 +74,8 @@ select { padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; b
 .view-tabs button { border: 0; background: none; padding: 5px 14px; border-radius: 6px; cursor: pointer; }
 .view-tabs button[aria-selected="true"] { background: var(--surface); box-shadow: var(--shadow); font-weight: 700; }
 
+body.no-maps .map-panel, body.no-maps .view-tabs { display: none; }
+body.no-maps main.wrap { grid-template-columns: minmax(0, 1fr); }
 main.wrap { padding-block: 16px 48px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 20px; align-items: start; }
 .list { display: grid; gap: 22px; min-width: 0; }
 .summary { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; align-items: center; color: var(--muted); font-size: .9rem; }
@@ -101,9 +103,9 @@ main.wrap { padding-block: 16px 48px; display: grid; grid-template-columns: minm
 .facts { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: .875rem; }
 .facts span { display: inline-flex; gap: 5px; align-items: center; }
 .facts svg { width: 15px; height: 15px; color: var(--muted); }
-.facts .lib { display: inline-flex; gap: 5px; align-items: center; border: 1px solid var(--accent); color: var(--accent); background: none; border-radius: 999px; padding: 1px 9px; font: 700 .8rem var(--font-body); cursor: pointer; }
-.facts .lib svg { color: currentColor; }
-.facts .lib:hover { background: var(--surface-2); }
+.facts .attr-btn { display: inline-flex; gap: 5px; align-items: center; border: 1px solid var(--accent); color: var(--accent); background: none; border-radius: 999px; padding: 1px 9px; font: 700 .8rem var(--font-body); cursor: pointer; }
+.facts .attr-btn svg { color: currentColor; }
+.facts .attr-btn:hover { background: var(--surface-2); }
 .people { display: flex; flex-wrap: wrap; gap: 5px; }
 .person { font-size: .8rem; font-weight: 700; padding: 1px 9px; border-radius: 999px; color: var(--c); border: 1.5px solid var(--c); }
 .tags { display: flex; flex-wrap: wrap; gap: 4px; }
@@ -143,8 +145,8 @@ details.more div { font-size: .875rem; color: var(--ink); white-space: pre-line;
 .pin { position: absolute; transform: translate(-50%, -50%); min-width: 24px; height: 24px; padding: 0 5px; border-radius: 999px; border: 2px solid var(--pin-ring); background: var(--pin); color: #fff; font: 700 12px/20px var(--font-mono); text-align: center; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,.35); }
 .pin.active { z-index: 3; animation: pulse 1.2s ease-out 3; transform: translate(-50%, -50%) scale(1.25); }
 .pin.done { background: #8a8794; }
-.pin.library { display: inline-flex; align-items: center; gap: 3px; background: var(--surface); color: var(--accent); border-color: var(--accent); }
-.pin.library svg { width: 13px; height: 13px; }
+.pin.attr-pin { display: inline-flex; align-items: center; gap: 3px; background: var(--surface); color: var(--accent); border-color: var(--accent); }
+.pin.attr-pin svg { width: 13px; height: 13px; }
 .popover li.done button { text-decoration: line-through; opacity: .7; }
 @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(47,85,212,.7);} 100% { box-shadow: 0 0 0 16px rgba(47,85,212,0);} }
 @media (prefers-reduced-motion: reduce) { .pin.active { animation: none; } }
@@ -205,7 +207,7 @@ details.more div { font-size: .875rem; color: var(--ink); white-space: pre-line;
 <header class="bar" id="bar">
   <div class="wrap">
     <div class="title-row">
-      <h1>PAXU 2026 <span>Game Scout</span></h1>
+      <h1>{{title}} <span>Game Scout</span></h1>
       <div class="meta" id="meta">Loading the preview…</div>
       <div class="view-tabs" role="tablist" aria-label="View">
         <button id="tab-list" role="tab" aria-selected="true">List</button>
@@ -230,7 +232,7 @@ details.more div { font-size: .875rem; color: var(--ink); white-space: pre-line;
       <div class="chips" id="people-chips"><span class="label">Who</span></div>
       <div class="panel-actions">
         <label class="toggle"><input type="checkbox" id="f-hide-checked"> Hide seen games</label>
-        <label class="toggle"><input type="checkbox" id="f-library"> Only games in the Game Library</label>
+        <span id="badge-filters" style="display: contents"></span>
         <button class="linkish" id="reset">Clear filters</button>
         <button class="btn done" id="filters-done">Show games</button>
       </div>
@@ -272,27 +274,30 @@ details.more div { font-size: .875rem; color: var(--ink); white-space: pre-line;
 const ICON = {
   ext: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>',
   players: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="9" cy="7" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="8" r="2.4"/><path d="M16 14c2.8 0 5 2.2 5 5"/></svg>',
-  library: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H10v16H5.5A1.5 1.5 0 0 1 4 18.5z"/><path d="M10 4h4.5A1.5 1.5 0 0 1 16 5.5V20h-6"/><path d="m16 6 3.2-.9a1 1 0 0 1 1.2.7l.1.4-3.9 14.4"/><path d="M6.5 8h1M12.5 8h1"/></svg>',
   time: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
 };
-const GROUP_ORDER = ["Expo Hall B", "Expo Hall A", "Gaming Hall", "Meeting Rooms", "First Look", "Other areas", "No location yet"];
+// Icons a convention can pick for a badge by name. An unknown name shows the star.
+const BADGE_ICON = {
+  book: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H10v16H5.5A1.5 1.5 0 0 1 4 18.5z"/><path d="M10 4h4.5A1.5 1.5 0 0 1 16 5.5V20h-6"/><path d="m16 6 3.2-.9a1 1 0 0 1 1.2.7l.1.4-3.9 14.4"/><path d="M6.5 8h1M12.5 8h1"/></svg>',
+  star: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>',
+};
+const badgeIcon = (badge) => BADGE_ICON[badge.icon] || BADGE_ICON.star;
 const PEOPLE_VARS = ["--p1", "--p2", "--p3", "--p4", "--p5", "--p6"];
 const NARROW = window.matchMedia("(max-width: 700px)");
 
-let DATA = null;
-const state = { q: "", location: "", publisher: "", players: "", sort: "location", people: new Set(), map: "expo", zoom: NARROW.matches ? 2 : 1, activeSpot: null, hideChecked: false, libraryOnly: false };
-const CHECKED_KEY = "paxu2026-game-scout:checked";
-const checked = loadChecked();
+let DATA = null, CONFIG = null, GROUP_ORDER = [];
+const state = { q: "", location: "", publisher: "", players: "", sort: "location", people: new Set(), map: null, zoom: NARROW.matches ? 2 : 1, activeSpot: null, hideChecked: false, badges: new Set() };
+const checked = new Set();
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const cssVar = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 const personVar = (p) => PEOPLE_VARS[DATA.people.indexOf(p) % PEOPLE_VARS.length];
 
 function loadChecked() {
-  try { return new Set(JSON.parse(localStorage.getItem(CHECKED_KEY) || "[]")); } catch { return new Set(); }
+  try { JSON.parse(localStorage.getItem(CONFIG.storageKey) || "[]").forEach((id) => checked.add(id)); } catch {}
 }
 function saveChecked() {
-  try { localStorage.setItem(CHECKED_KEY, JSON.stringify([...checked])); } catch {}
+  try { localStorage.setItem(CONFIG.storageKey, JSON.stringify([...checked])); } catch {}
 }
 function adoptMergedChecks() {
   // A game listed twice in the preview keeps one id; a mark made on the dropped id carries over.
@@ -307,10 +312,12 @@ function setChecked(id, on) {
   saveChecked();
 }
 
+// A convention can split one spot group into several list groups by the spot's detail; one split group is the fallback.
 function groupOf(spot) {
-  if (!spot) return "No location yet";
-  if (spot.group === "Expo Hall") return spot.detail ? "Expo " + spot.detail : "Expo Hall A";
-  return spot.group;
+  if (!spot) return CONFIG.noLocationGroup;
+  const candidates = CONFIG.groups.filter((g) => (g.spotGroup || g.name) === spot.group);
+  const match = candidates.find((g) => g.detail && g.detail === spot.detail) || candidates.find((g) => !g.detail) || candidates.find((g) => g.fallback);
+  return match ? match.name : spot.group;
 }
 function primarySpot(game) { return game.spots.map((id) => DATA.spots[id]).find((s) => s.map) || DATA.spots[game.spots[0]] || null; }
 // With a location filter on, a game at several spots is listed at the spot in that location.
@@ -366,7 +373,7 @@ function cardHTML(g) {
         <label class="check"><input type="checkbox" data-check="${esc(g.id)}"${isChecked ? " checked" : ""}> Seen</label>
       </div>
       <div class="credits"><b>${esc(g.publishers.slice(0, 2).join(", ") || "Unknown publisher")}</b>${g.designers.length ? " · " + esc(g.designers.join(", ")) : ""}</div>
-      <div class="facts"><span>${ICON.players}${range(g.minPlayers, g.maxPlayers)} players</span><span>${ICON.time}${range(g.minTime, g.maxTime, " min")}</span>${g.inLibrary ? `<button class="lib" data-spot="library" title="This game is in the PAX Unplugged Game Library. Show the library on the map.">${ICON.library}Game Library</button>` : ""}</div>
+      <div class="facts"><span>${ICON.players}${range(g.minPlayers, g.maxPlayers)} players</span><span>${ICON.time}${range(g.minTime, g.maxTime, " min")}</span>${CONFIG.badges.filter((b) => g[b.flag]).map((b) => DATA.spots[b.id] ? `<button class="attr-btn" data-spot="${esc(b.id)}" title="${esc(b.tooltip)}">${badgeIcon(b)}${esc(b.label)}</button>` : `<span class="attr-btn" title="${esc(b.tooltip)}">${badgeIcon(b)}${esc(b.label)}</span>`).join("")}</div>
       <div class="people">${people}</div>
       ${g.summary ? `<p class="desc">${esc(g.summary)}</p>` : ""}
       ${more}
@@ -381,6 +388,7 @@ function renderList(visible, done) {
   const doneNote = checked.size ? ` · ${checked.size} seen${state.hideChecked ? " (hidden)" : ""}` : "";
   $("summary").innerHTML = `<span>Showing <strong>${visible.length + done.length}</strong> of ${DATA.games.length} games${esc(people)}${esc(doneNote)}</span><span class="summary-meta">${$("meta").innerHTML}</span>`;
   $("done-groups").innerHTML = done.length ? `<section class="group done-group"><h2>Seen <small>${done.length} game${done.length === 1 ? "" : "s"}</small></h2><div class="stop">${done.map(cardHTML).join("")}</div></section>` : "";
+  if (!DATA.games.length) { $("groups").innerHTML = `<div class="empty-state">This convention has no games yet. Add notes, a showcase list or a BGG preview to its folder, then build it again.</div>`; return; }
   if (!visible.length) { $("groups").innerHTML = done.length ? "" : `<div class="empty-state">No games match these filters. Clear a filter or try a different search.</div>`; return; }
   if (state.sort !== "location") { $("groups").innerHTML = `<div class="stop">${visible.map(cardHTML).join("")}</div>`; return; }
   let out = "", currentGroup = null, currentSpot = undefined;
@@ -406,9 +414,10 @@ function renderList(visible, done) {
 }
 
 function renderMap(visible) {
+  if (!state.map) return;
   const perSpot = {};
   for (const g of visible) for (const id of g.spots) (perSpot[id] ||= []).push(g);
-  const libraryGames = visible.filter((g) => g.inLibrary);
+  const badgeGames = (badge) => visible.filter((g) => g[badge.flag]);
   const perMap = {};
   for (const id in perSpot) { const s = DATA.spots[id]; if (s.map) perMap[s.map] = (perMap[s.map] || 0) + 1; }
   $("map-tabs").innerHTML = Object.entries(DATA.maps).map(([id, m]) => `<button role="tab" data-map="${id}" aria-selected="${id === state.map}">${esc(m.title)}<span class="n">${perMap[id] || 0}</span></button>`).join("");
@@ -429,19 +438,22 @@ function renderMap(visible) {
     pin.setAttribute("aria-label", `${s.label}: ${open} of ${games.length} game${games.length === 1 ? "" : "s"} not seen yet`);
     $("map-canvas").appendChild(pin);
   }
-  if (libraryGames.length && DATA.library.map === state.map) {
-    const open = libraryGames.filter((g) => !checked.has(g.id)).length;
+  const badgesOnMap = CONFIG.badges.filter((b) => DATA.spots[b.id] && DATA.spots[b.id].map === state.map && badgeGames(b).length);
+  for (const badge of badgesOnMap) {
+    const spot = DATA.spots[badge.id];
+    const open = badgeGames(badge).filter((g) => !checked.has(g.id)).length;
     const pin = document.createElement("button");
-    pin.className = "pin library" + (state.activeSpot === "library" ? " active" : "");
-    pin.style.left = DATA.library.x * 100 + "%"; pin.style.top = DATA.library.y * 100 + "%";
-    pin.innerHTML = ICON.library + (open || "✓");
-    pin.dataset.pin = "library";
-    pin.setAttribute("aria-label", `Game Library: ${open} of your games here not seen yet`);
+    pin.className = "pin attr-pin" + (state.activeSpot === badge.id ? " active" : "");
+    pin.style.left = spot.x * 100 + "%"; pin.style.top = spot.y * 100 + "%";
+    pin.innerHTML = badgeIcon(badge) + (open || "✓");
+    pin.dataset.pin = badge.id;
+    pin.setAttribute("aria-label", `${badge.label}: ${open} of your games here not seen yet`);
     $("map-canvas").appendChild(pin);
   }
   const offMap = visible.filter((g) => !g.spots.some((id) => DATA.spots[id].map)).map((g) => g.name);
-  $("map-note").innerHTML = `<span>The number on a pin is how many games at that spot are not seen yet. A grey pin means all its games are seen. Tap a pin to see its games.</span>` + (state.map === DATA.library.map && libraryGames.length ? `<span>The pin with a book is the Game Library: you can borrow these games to play.</span>` : "") + (offMap.length ? `<span>Not on a map: ${esc(offMap.join(", "))}</span>` : "");
-  if (state.activeSpot === "library" && libraryGames.length && DATA.library.map === state.map) openPopover("library", libraryGames);
+  $("map-note").innerHTML = `<span>The number on a pin is how many games at that spot are not seen yet. A grey pin means all its games are seen. Tap a pin to see its games.</span>` + badgesOnMap.map((b) => `<span>${esc(b.mapNote)}</span>`).join("") + (offMap.length ? `<span>Not on a map: ${esc(offMap.join(", "))}</span>` : "");
+  const activeBadge = badgesOnMap.find((b) => b.id === state.activeSpot);
+  if (activeBadge) openPopover(activeBadge.id, badgeGames(activeBadge));
   else if (state.activeSpot && perSpot[state.activeSpot] && DATA.spots[state.activeSpot].map === state.map) openPopover(state.activeSpot, perSpot[state.activeSpot]);
 }
 
@@ -459,11 +471,11 @@ function openPopover(id, games) {
 }
 
 function render() {
-  const visible = sortGames(DATA.games.filter(matches).filter((g) => !(state.hideChecked && checked.has(g.id))).filter((g) => !state.libraryOnly || g.inLibrary));
+  const visible = sortGames(DATA.games.filter(matches).filter((g) => !(state.hideChecked && checked.has(g.id))).filter((g) => [...state.badges].every((id) => g[CONFIG.badges.find((b) => b.id === id).flag])));
   renderList(visible.filter((g) => !checked.has(g.id)), visible.filter((g) => checked.has(g.id)));
   renderMap(visible);
   document.querySelectorAll("#people-chips .chip").forEach((c) => c.setAttribute("aria-pressed", state.people.has(c.dataset.person)));
-  const active = [state.location, state.publisher, state.players, state.hideChecked, state.libraryOnly].filter(Boolean).length + state.people.size;
+  const active = [state.location, state.publisher, state.players, state.hideChecked].filter(Boolean).length + state.people.size + state.badges.size;
   $("filter-count").hidden = !active;
   $("filter-count").textContent = active;
 }
@@ -520,9 +532,11 @@ function buildControls() {
   const count = (p) => DATA.games.filter((g) => g.people.includes(p)).length;
   $("people-chips").insertAdjacentHTML("beforeend", DATA.people.map((p) => `<button class="chip" data-person="${esc(p)}" aria-pressed="false" style="--c: var(${personVar(p)})"><span class="dot"></span>${esc(p)}<span class="n">${count(p)}</span></button>`).join(""));
   $("sheet-person").innerHTML = DATA.people.map((p) => `<option>${esc(p)}</option>`).join("");
+  $("badge-filters").innerHTML = CONFIG.badges.map((b) => `<label class="toggle"><input type="checkbox" data-badge-filter="${esc(b.id)}"> ${esc(b.filterLabel)}</label>`).join("");
   const updated = new Date(DATA.generatedAt);
-  const firstLook = DATA.firstLookOnlyCount ? ` + ${DATA.firstLookOnlyCount} from First Look` : "";
-  $("meta").innerHTML = `${DATA.reviewedCount} picked from ${DATA.previewGameCount} in the <a href="${esc(DATA.previewUrl)}" target="_blank" rel="noopener">BGG preview</a>${firstLook} · updated ${updated.toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}`;
+  const showcases = CONFIG.showcases.filter((s) => s.onlyCount && s.metaTemplate).map((s) => s.metaTemplate.replace("{count}", s.onlyCount)).join("");
+  const picked = DATA.previewUrl ? `${DATA.reviewedCount} picked from ${DATA.previewGameCount} in the <a href="${esc(DATA.previewUrl)}" target="_blank" rel="noopener">BGG preview</a>${esc(showcases)}` : `${DATA.games.length} games`;
+  $("meta").innerHTML = `${picked} · updated ${updated.toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}`;
 }
 
 function wire() {
@@ -537,10 +551,10 @@ function wire() {
   $("filters-toggle").addEventListener("click", () => setFiltersOpen($("filter-panel").hidden));
   $("filters-done").addEventListener("click", () => { setFiltersOpen(false); window.scrollTo({ top: 0 }); });
   $("reset").addEventListener("click", () => {
-    Object.assign(state, { q: "", location: "", publisher: "", players: "", people: new Set(), activeSpot: null, hideChecked: false, libraryOnly: false });
+    Object.assign(state, { q: "", location: "", publisher: "", players: "", people: new Set(), activeSpot: null, hideChecked: false, badges: new Set() });
     $("q").value = ""; ["f-location", "f-publisher", "f-players"].forEach((id) => ($(id).value = ""));
     $("f-hide-checked").checked = false;
-    $("f-library").checked = false;
+    document.querySelectorAll("[data-badge-filter]").forEach((box) => (box.checked = false));
     render();
   });
   $("list").addEventListener("click", (e) => { const b = e.target.closest("[data-spot]"); if (b) showSpot(b.dataset.spot); });
@@ -552,7 +566,11 @@ function wire() {
     showToast(`${on ? "Marked as seen:" : "Marked as not seen:"} ${game.name}`, () => { setChecked(id, !on); render(); });
   });
   $("f-hide-checked").addEventListener("change", (e) => { state.hideChecked = e.target.checked; render(); });
-  $("f-library").addEventListener("change", (e) => { state.libraryOnly = e.target.checked; render(); });
+  $("badge-filters").addEventListener("change", (e) => {
+    const box = e.target.closest("[data-badge-filter]"); if (!box) return;
+    box.checked ? state.badges.add(box.dataset.badgeFilter) : state.badges.delete(box.dataset.badgeFilter);
+    render();
+  });
   $("toast-undo").addEventListener("click", () => { const undo = toastUndo; hideToast(); if (undo) undo(); });
   $("map-tabs").addEventListener("click", (e) => { const b = e.target.closest("[data-map]"); if (b) { state.map = b.dataset.map; state.activeSpot = null; render(); } });
   $("map-canvas").addEventListener("click", (e) => {
@@ -625,7 +643,7 @@ async function downloadSheet() {
       doc.text(pdfText(person), 36, 40);
       doc.setTextColor(23, 33, 43); doc.text(pdfText(" - " + DATA.maps[m].title), 36 + doc.getTextWidth(pdfText(person)), 40);
       doc.setFont("helvetica", "normal"); doc.setFontSize(9); doc.setTextColor(90, 104, 118);
-      doc.text("PAX Unplugged 2026 - pin numbers match the checklist.", 36, 56);
+      doc.text(pdfText(CONFIG.pdf.footer), 36, 56);
       const img = await imageData(DATA.maps[m].image);
       const maxW = W - 72, maxH = H - 100;
       const scale = Math.min(maxW / img.w, maxH / img.h);
@@ -678,7 +696,7 @@ async function downloadSheet() {
       y += 6;
     }
     const blob = doc.output("blob");
-    await downloads.save({ filename: `PAXU 2026 - ${pdfText(person)}.pdf`, data: blob });
+    await downloads.save({ filename: CONFIG.pdf.filename.replace("{person}", pdfText(person)), data: blob });
     status.textContent = `Saved ${person}'s sheet.`;
   } catch (err) {
     const code = err && err.code;
@@ -696,9 +714,15 @@ async function downloadSheet() {
     $("meta").textContent = "Could not load the game list. Reload the page to try again.";
     return;
   }
+  CONFIG = DATA.config;
+  GROUP_ORDER = [...CONFIG.groups.map((g) => g.name), CONFIG.noLocationGroup];
+  state.map = Object.keys(DATA.maps)[0] || null;
+  loadChecked();
   adoptMergedChecks();
-  // The library is a map point, not a game location, so it stays out of the location filter and list groups.
-  DATA.spots.library = DATA.library;
+  // A badge is a map point, not a game location, so it stays out of the location filter and list groups.
+  for (const badge of CONFIG.badges) if (DATA[badge.id]) DATA.spots[badge.id] = DATA[badge.id];
+  if (!state.map) document.body.classList.add("no-maps");
+  if (!DATA.people.length) $("sheet").style.display = "none";
   buildControls();
   wire();
   render();
