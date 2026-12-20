@@ -9,6 +9,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from scout.build_convention import build_convention  # noqa: E402
 from scout.config import ConfigError, list_convention_ids, load_convention  # noqa: E402
 from scout.hub import build_hub  # noqa: E402
+from scout.lists import refresh_lists  # noqa: E402
 from scout.http import Fetcher, ReplayMiss  # noqa: E402
 from scout.scaffold import new_convention  # noqa: E402
 
@@ -36,6 +37,10 @@ def make_parser():
     add_location_options(new)
     hub = commands.add_parser("hub", help="build dist/hub/ that lists the conventions")
     add_location_options(hub)
+    refresh = commands.add_parser("refresh-lists", help="run the commands that save the id lists of a convention")
+    refresh.add_argument("convention_id")
+    refresh.add_argument("--root", type=Path, default=ROOT, help="folder for the commands to run in; its .env file feeds them")
+    add_location_options(refresh)
     return parser
 
 
@@ -54,6 +59,9 @@ def run(args):
             print(f"No conventions in {args.data_dir / 'conventions'}. Create one with: scout.py new <id>")
         for convention_id in convention_ids:
             build_one(args, convention_id)
+    elif args.command == "refresh-lists":
+        convention_dir, config = load_convention(args.data_dir, args.convention_id)
+        print("\n".join(refresh_lists(convention_dir, config, args.root)))
     elif args.command == "new":
         print(f"Created {new_convention(args.data_dir, args.convention_id)}")
     elif args.command == "hub":

@@ -29,8 +29,10 @@ class Workspace:
 
     def run(self, *args):
         command = [sys.executable, str(SCOUT), *map(str, args)]
-        if args[0] in ("build", "build-all", "new", "hub"):
+        if args[0] in ("build", "build-all", "new", "hub", "refresh-lists"):
             command += ["--data-dir", str(self.data), "--cache-dir", str(self.cache), "--dist-dir", str(self.dist)]
+        if args[0] == "refresh-lists":
+            command += ["--root", str(self.root)]
         return subprocess.run(command, capture_output=True, text=True)
 
     def install_convention(self, source_dir, convention_id):

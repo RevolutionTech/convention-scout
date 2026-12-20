@@ -13,6 +13,16 @@ ID_PATTERN = re.compile(r"^[a-z0-9][a-z0-9-]*$")
 DEFAULT_INTEREST_LABELS = {"1": "Must Have", "2": "Interested", "3": "Undecided"}
 DEFAULT_AVAILABILITY_LABELS = {"forsale": "For Sale", "demo": "Demo", "preorder": "Preorder"}
 DEFAULT_AREA_SPOT = {"group": "Other areas", "rank": 3}
+DEFAULT_LIBRARY_BADGE = {
+    "id": "library",
+    "icon": "book",
+    "label": "Game Library",
+    "filterLabel": "Only games in the Game Library",
+    "tooltip": "This game is in the convention's game library, so you can borrow it.",
+    "mapNote": "The book pin is the game library.",
+    "list": "inputs/library.json",
+}
+SOURCE_TYPES = ("manual", "command")
 DEFAULT_PDF = {"footer": "Pin numbers match the checklist.", "filename": "{title} - {person}.pdf"}
 
 
@@ -77,10 +87,35 @@ def with_defaults(config, path):
         "pdf": {**DEFAULT_PDF, **config.get("pdf", {})},
     }
     config["sources"] = {"exhibitors": [], **config["sources"]}
+    config["badges"] = badges_with_library(config, path)
     check(config, path)
     config["groups"] = config.get("groups") or default_groups(config)
     config.setdefault("noLocationGroup", "No location yet")
     return config
+
+
+def badges_with_library(config, path):
+    """Return the badges, with the optional `library` entry turned into the first badge."""
+    badges = config["badges"]
+    if "library" not in config:
+        return badges
+    if any(badge.get("id") == "library" for badge in badges):
+        raise ConfigError(f"{path}: 'library' and a badge with id 'library' cannot both exist")
+    return [{**DEFAULT_LIBRARY_BADGE, **config["library"]}, *badges]
+
+
+def check_source(source, owner, path):
+    if source is None:
+        return
+    kind = source.get("type") if isinstance(source, dict) else None
+    if kind not in SOURCE_TYPES:
+        raise ConfigError(f"{path}: {owner} source.type must be one of {SOURCE_TYPES}")
+    if kind == "manual" and not isinstance(source.get("note", ""), str):
+        raise ConfigError(f"{path}: {owner} source.note must be text")
+    if kind == "command":
+        command = source.get("command")
+        if not (isinstance(command, list) and command and all(isinstance(part, str) for part in command)):
+            raise ConfigError(f"{path}: {owner} source.command must be a non-empty list of text")
 
 
 def check(config, path):
@@ -101,6 +136,7 @@ def check(config, path):
         if len(set(ids)) != len(ids) or not all(ID_PATTERN.match(i) for i in ids):
             raise ConfigError(f"{path}: {kind} ids must be unique and use lowercase letters, digits and dashes")
     for badge in config["badges"]:
+        check_source(badge.get("source"), f"badge '{badge['id']}'", path)
         if badge["id"] in RESERVED_PAYLOAD_KEYS:
             raise ConfigError(f"{path}: badge id '{badge['id']}' is reserved")
         grid_maps = [m for m in config["maps"] if m["id"] == badge.get("spot", {}).get("map")]

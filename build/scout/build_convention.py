@@ -6,6 +6,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from . import config as convention_config
+from .changes import read_previous_payload, report_changes
 from .exhibitors import find_exhibitor, load_exhibitors
 from .locate import locate
 from .map_images import render_map_jpeg
@@ -126,8 +127,10 @@ def build_convention(convention_dir, config, cache_dir, dist_dir, fetcher):
                 showcase_only_counts[showcase_id] += 1
 
     payload = make_payload(config, preview, len(preview_items), games, spots, showcase_only_counts, placers, convention_dir)
+    previous_payload = read_previous_payload(dist_dir / "data.json")
     write_dist(convention_dir, config, cache_dir, dist_dir, payload)
     report(payload, preview_items)
+    report_changes(previous_payload, payload)
     return payload
 
 

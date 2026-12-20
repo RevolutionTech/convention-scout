@@ -11,3 +11,7 @@
 
 __pycache__/
 .DS_Store
+
+# Local secrets and private helper scripts, for example the .env file read by refresh-lists.
+.env
+/local/
