@@ -1,0 +1,39 @@
+{
+ "item": {
+  "id": "9004",
+  "primaryname": {
+   "name": "Unwanted Game"
+  },
+  "yearpublished": "2024",
+  "href": "/boardgame/9004/unwanted-game",
+  "links": {
+   "boardgamepublisher": [
+    {
+     "name": "Salt Cellar"
+    }
+   ],
+   "boardgamedesigner": [
+    {
+     "name": "Kit Marlow"
+    }
+   ],
+   "boardgamecategory": [
+    {
+     "name": "Card Game"
+    }
+   ],
+   "boardgamemechanic": [
+    {
+     "name": "Hand Management"
+    }
+   ]
+  },
+  "minplayers": "3",
+  "maxplayers": "6",
+  "minplaytime": "90",
+  "maxplaytime": "120",
+  "short_description": "A made-up game called Unwanted Game.",
+  "images": {},
+  "description": "<p>The rules of Unwanted Game.</p><p>Second paragraph.</p>"
+ }
+}

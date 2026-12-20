@@ -1,0 +1,39 @@
+{
+ "item": {
+  "id": "9003",
+  "primaryname": {
+   "name": "Clockwork Garden"
+  },
+  "yearpublished": "2026",
+  "href": "/boardgame/9003/clockwork-garden",
+  "links": {
+   "boardgamepublisher": [
+    {
+     "name": "Lantern Games"
+    }
+   ],
+   "boardgamedesigner": [
+    {
+     "name": "Robin Vale"
+    }
+   ],
+   "boardgamecategory": [
+    {
+     "name": "Card Game"
+    }
+   ],
+   "boardgamemechanic": [
+    {
+     "name": "Hand Management"
+    }
+   ]
+  },
+  "minplayers": "2",
+  "maxplayers": "2",
+  "minplaytime": "20",
+  "maxplaytime": "20",
+  "short_description": "A made-up game called Clockwork Garden.",
+  "images": {},
+  "description": "<p>The rules of Clockwork Garden.</p><p>Second paragraph.</p>"
+ }
+}

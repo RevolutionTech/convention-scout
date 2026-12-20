@@ -1,0 +1,168 @@
+{
+ "id": "demo-con",
+ "title": "Demo Con",
+ "subtitle": "A made-up convention",
+ "dates": "June 1-3",
+ "place": "Nowhere",
+ "storageKey": "demo-con:checked",
+ "sources": {
+  "bggPreview": {
+   "id": 7,
+   "url": "https://example.test/preview/7"
+  },
+  "notes": "inputs/bgg-notes.json",
+  "overrides": "inputs/overrides.json",
+  "exhibitors": [
+   {
+    "file": "inputs/exhibitors.txt",
+    "separator": "|"
+   }
+  ]
+ },
+ "maps": [
+  {
+   "id": "hall",
+   "title": "Main Hall",
+   "source": {
+    "file": "maps/hall.pdf",
+    "page": 1,
+    "scale": 2
+   },
+   "preferredForExhibitors": true,
+   "placement": {
+    "type": "pdf-labels",
+    "group": "Main Hall",
+    "idPrefix": "hall",
+    "label": "Booth {key}",
+    "rank": 0,
+    "split": {
+     "x": 0.5,
+     "left": "West",
+     "right": "East"
+    }
+   }
+  },
+  {
+   "id": "lounge",
+   "title": "Lounge",
+   "source": {
+    "file": "maps/lounge.png"
+   },
+   "placement": {
+    "type": "points",
+    "group": "Lounge",
+    "idPrefix": "room",
+    "label": "Room {key}",
+    "rank": 1,
+    "size": [
+     100,
+     50
+    ],
+    "detailByPrefix": {
+     "1": "Ground",
+     "2": "Upper"
+    },
+    "points": {
+     "1": [
+      20,
+      25
+     ]
+    },
+    "prefixPoints": {
+     "2": [
+      80,
+      25
+     ]
+    }
+   }
+  }
+ ],
+ "textRules": [
+  {
+   "map": "hall",
+   "pattern": "\\bBooth\\s+(\\d{4})\\b",
+   "ignoreCase": true,
+   "keys": [
+    "$1"
+   ]
+  },
+  {
+   "map": "lounge",
+   "pattern": "\\bRoom\\s+(\\d+)\\b",
+   "ignoreCase": true,
+   "keys": [
+    "$1"
+   ]
+  }
+ ],
+ "groups": [
+  {
+   "name": "Main Hall West",
+   "spotGroup": "Main Hall",
+   "detail": "West"
+  },
+  {
+   "name": "Main Hall East",
+   "spotGroup": "Main Hall",
+   "detail": "East",
+   "fallback": true
+  },
+  {
+   "name": "Lounge"
+  },
+  {
+   "name": "Spotlight"
+  },
+  {
+   "name": "Other areas"
+  }
+ ],
+ "showcases": [
+  {
+   "id": "spotlight",
+   "label": "Spotlight",
+   "idPrefix": "sp",
+   "list": "inputs/spotlight.json",
+   "geeklist": {
+    "id": 555,
+    "boothPattern": "\\bBooth\\s+(\\d{4})\\b",
+    "boothText": "Booth {}"
+   },
+   "metaTemplate": " + {count} from the spotlight",
+   "spot": {
+    "group": "Spotlight",
+    "label": "Spotlight",
+    "detail": "By the entrance",
+    "map": "lounge",
+    "x": 0.5,
+    "y": 0.5,
+    "order": [
+     2,
+     0
+    ]
+   }
+  }
+ ],
+ "badges": [
+  {
+   "id": "loaner",
+   "label": "Loaner Shelf",
+   "filterLabel": "Only loaner games",
+   "icon": "star",
+   "list": "inputs/loaners.json",
+   "tooltip": "You can borrow this game.",
+   "mapNote": "The star pin is the loaner shelf.",
+   "spot": {
+    "group": "Lounge",
+    "detail": "Back wall",
+    "map": "lounge",
+    "x": 0.9,
+    "y": 0.1
+   }
+  }
+ ],
+ "pdf": {
+  "footer": "Demo Con - pin numbers match the checklist.",
+  "filename": "Demo Con - {person}.pdf"
+ }
+}

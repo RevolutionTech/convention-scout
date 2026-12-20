@@ -1,0 +1,11 @@
+{
+ "https://api.geekdo.com/api/geekitems?objecttype=thing&objectid=9001": "thing_9001.json",
+ "https://api.geekdo.com/api/geekitems?objecttype=thing&objectid=9002": "thing_9002.json",
+ "https://api.geekdo.com/api/geekitems?objecttype=thing&objectid=9003": "thing_9003.json",
+ "https://api.geekdo.com/api/geekitems?objecttype=thing&objectid=9004": "thing_9004.json",
+ "https://api.geekdo.com/api/geekitems?objecttype=thing&objectid=9005": "thing_9005.json",
+ "https://api.geekdo.com/api/previewitem?previewid=7&pageid=1&pagesize=50": "preview_page1.json",
+ "https://api.geekdo.com/api/listitem?listid=555&page=1": "geeklist_page1.json",
+ "https://images.example.test/moonlit.jpg": "moonlit.jpg",
+ "https://images.example.test/lantern-tales.jpg": "lantern-tales.jpg"
+}
