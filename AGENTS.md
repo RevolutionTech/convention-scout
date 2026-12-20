@@ -27,6 +27,9 @@ Rules:
 ## Repo Structure
 
 ```
+.claude/skills/add-convention/
+  SKILL.md           skill that guides a person through adding a convention
+  reference.md       the fields of convention.json, with examples
 app/
   detail.html        page for one convention; the script is inline and reads data.json
   hub.html           page that lists all conventions; reads conventions.json
