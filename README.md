@@ -24,37 +24,14 @@ python3 build/scout.py hub               build dist/hub/
 
 ## Add a convention
 
-1. Run `python3 build/scout.py new <id>`.
-2. Open `data/conventions/<id>/convention.json`. Set the title, dates, and place.
-3. Put each map PDF or image in `maps/`. Add the map to `maps` in `convention.json`.
-4. For each map, choose a placement rule:
-   - `pdf-labels` finds printed booth labels in the PDF.
-   - `grid` places numbered blocks on a grid of columns and rows.
-   - `points` places keys at positions you measured.
-5. Add `textRules`. A text rule turns free text such as "Booth 1234" into a key on a map.
-6. Add a BGG preview, a showcase, or a badge if the convention has one (see below).
-7. Run `build <id>`, then `hub`.
-
-Everything except the title is optional.
-A convention with no preview, no showcase, and no badge builds with zero games.
-
-### Parts of convention.json
-
-- `sources.bggPreview`: the BGG preview `id` and its page `url`.
-- `sources.notes`: your interest levels and notes. See "Export notes".
-- `sources.overrides`: optional. Maps a preview item id to location text. Use it to fix a wrong location.
-- `sources.exhibitors`: optional files that map an exhibitor to its booths. Each entry has a `file` and either a line `pattern` (two groups: name, location) or a `separator`.
-- `maps`: each map has `id`, `title`, `source` (`file`, `page`, `scale`), and `placement`.
-- `groups`: the order of groups in the list. A group can split one spot group by its `detail`.
-- `showcases`: a list of games the convention highlights. Each has a `list` file of `{name, bggId, people}`, a `spot` on a map, and an optional `geeklist` whose entries name booths.
-  A game that is not in the preview gets the id `<idPrefix>-<bggId>`.
-- `badges`: an attribute that some games have. Each has a `list` file of BGG ids, a filter label, an `icon` (`book` or `star`), and an optional map `spot`.
-- `storageKey`: the browser key for the Seen marks. Keep it the same after the first publish. A new key erases the marks.
-- `pdf`: the footer text and the file name of the PDF checklist. `{person}` stands for the person.
+Ask Claude Code to add a convention, for example "add <convention name> <year>".
+The `add-convention` skill (`.claude/skills/add-convention/SKILL.md`) guides you.
+It also walks you through the steps you do by hand.
+`.claude/skills/add-convention/reference.md` lists the fields of `convention.json`.
 
 ## Refresh a convention
 
-1. Export your notes again (see below).
+1. Export your notes again. Step 3 of the `add-convention` skill shows how.
 2. Edit the showcase lists and badge lists if they changed.
 3. Run `python3 build/scout.py build <id>`.
 4. Read the output. It lists the games that are not on any map.
@@ -66,21 +43,6 @@ The build caches BGG game data in `cache/<id>/bgg/` and thumbnails in `cache/<id
 Delete a cached file to fetch it again.
 
 ## Steps you do by hand
-
-### Export notes
-
-BGG shows your notes only to a signed-in browser.
-The build cannot read them.
-
-1. Open the preview page on boardgamegeek.com in your own Chrome. Sign in.
-2. Open the browser console. Run:
-   `fetch('/api/previewnote?previewid=<id>').then(r => r.json())`
-3. Save the result as `inputs/bgg-notes.json`, in the form `{"items": [{itemid, priority, notes}, ...]}`.
-4. Keep priorities 1 to 3. Priority 4 means "not reviewed" and the build skips it.
-5. Write the people for each game in `notes`. Separate people with `/`.
-
-Use the same-origin path.
-The host `api.geekdo.com` rejects the request without the site's sign-in header.
 
 ### Badge lists
 
