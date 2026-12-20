@@ -12,7 +12,7 @@ Every convention fact lives in `data/conventions/<id>/convention.json`.
 The build passes these facts to the page in the `config` object of `data.json`.
 
 This repository is public.
-`data/`, `cache/`, `dist/`, and `tests/golden/` are ignored by git.
+`data/`, `cache/`, `dist/`, `tests/golden/`, `.env`, and `local/` are ignored by git.
 They hold private names, notes, and maps and images from other people.
 
 Rules:
@@ -23,23 +23,35 @@ Rules:
 - Use only the Python standard library.
 - Use macOS `swift` and `sips` for the PDF and image helpers.
 - Never use the network in a test.
+- Only `refresh-lists` runs local commands. Only `http.py` uses the network from build code.
 
 ## Repo Structure
 
 ```
-.claude/skills/add-convention/
-  SKILL.md           skill that guides a person through adding a convention
-  reference.md       the fields of convention.json, with examples
+.claude/skills/
+  add-convention/SKILL.md      skill that guides a person through adding a convention
+  refresh-convention/SKILL.md  skill that guides a person through refreshing a convention
+docs/
+  convention-json.md  the fields of convention.json, with examples
+  steps/              steps that both skills share
+    rules.md          rules for both skills
+    export-notes.md   export the BGG notes
+    lists.md          showcase lists, the library list, and badge lists
+    build-and-fix.md  build, fix locations, cache, BGG endpoint names
+    check-page.md     check the page in a browser
+    publish.md        first publish, republish, and the hub
 app/
   detail.html        page for one convention; the script is inline and reads data.json
   hub.html           page that lists all conventions; reads conventions.json
 build/
-  scout.py           command line: new, build, build-all, hub
+  scout.py           command line: new, build, build-all, hub, refresh-lists
   find.swift         finds printed labels on a PDF page (macOS)
   render_page.swift  renders a PDF page to a PNG (macOS)
   scout/
     build_convention.py  builds one convention: joins all sources, writes dist/<id>/
-    config.py            reads and checks convention.json, fills in defaults
+    config.py            reads and checks convention.json, fills in defaults; turns `library` into a badge
+    lists.py             refresh-lists: runs the list commands and saves the id lists
+    changes.py           compares two builds; prints "Changes since the last build"
     scaffold.py          writes the empty convention folder for `new`
     hub.py               writes dist/hub/ from all convention folders
     http.py              the only code that uses the network; also replays recorded answers
@@ -62,10 +74,13 @@ build/
       showcase.py        reads a showcase list; adds its games
       id_list.py         reads a badge list of BGG ids
 tests/
+  fixtures/print_ids.py  fake list command that prints BGG ids
   cli_helpers.py         temporary workspace, runs scout.py, skip conditions
   page_harness.js        runs a page script on a fake DOM (node); prints the HTML it wrote
-  test_entanglement.py   fails when app/ or build/ names a convention
+  test_entanglement.py   fails when app/, build/, docs/, or the skills name a convention
   test_fixture_convention.py  full build of the fixture convention and replay misses
+  test_lists.py          the library setting and refresh-lists
+  test_changes.py        the change report of a build
   test_hub.py            hub entries
   test_new_and_empty.py  `new`, and builds with no data
   test_pages.py          both pages, rendered with the fake DOM
@@ -82,6 +97,8 @@ data/conventions/<id>/
   convention.json    all facts about the convention
   inputs/            notes, lists, exhibitor files
   maps/              map PDFs or images
+.env                 local secrets for the refresh-lists commands (repository root)
+local/               private helper scripts (repository root)
 cache/<id>/          downloaded and rendered files
 dist/<id>/           the finished guide
 dist/hub/            the finished hub
@@ -97,7 +114,12 @@ python3 build/scout.py new <id>        create an empty convention folder
 python3 build/scout.py build <id>      build dist/<id>/
 python3 build/scout.py build-all       build every convention
 python3 build/scout.py hub             build dist/hub/
+python3 build/scout.py refresh-lists <id>  run the list commands; save the library and badge lists
 ```
+
+`refresh-lists` accepts `--root <dir>`.
+The commands run in that folder, and its `.env` file feeds them.
+The default is the repository root.
 
 Put `--data-dir`, `--cache-dir`, and `--dist-dir` after the subcommand.
 Their defaults are `data/`, `cache/`, and `dist/`.

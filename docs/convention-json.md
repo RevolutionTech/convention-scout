@@ -6,7 +6,7 @@ Paths in the file are relative to the convention folder.
 Every example below is modeled on the made-up fixture in `tests/fixtures/demo-con/convention/`.
 
 Only `id` and `title` are required.
-A convention with no preview, no showcase, and no badge builds with zero games.
+A convention with no preview, no showcase, no library, and no badge builds with zero games.
 
 ## Top-level fields
 
@@ -255,6 +255,55 @@ A showcase is a list of games that the convention highlights.
 - `metaTemplate`: optional. Text for the count of games that only the showcase has. `{count}` stands for the count.
 - `spot`: required. The pin for the showcase. `x` and `y` are fractions of the map image. `order` is the sort order.
 
+## library
+
+```json
+{
+  "library": {
+    "source": {"type": "command", "command": ["python3", "local/library_ids.py", "<collection id>"]}
+  }
+}
+```
+
+The library is the convention's own collection of games that people can borrow.
+It is optional.
+The build turns it into the first badge.
+The file is `{"savedAt": "<date>", "bggIds": [1, 2, 3]}`.
+
+These are the defaults. Each field is optional, and a field in `library` replaces its default:
+
+- `id`: `library`. A badge with the id `library` cannot also exist.
+- `icon`: `book`.
+- `label`: `Game Library`.
+- `filterLabel`: `Only games in the Game Library`.
+- `list`: `inputs/library.json`.
+- `tooltip`, `mapNote`, `spot`: the same as for a badge. See "badges".
+- `source`: where the list comes from. See "source of a list".
+
+## source of a list
+
+The `library` and each badge can have a `source`.
+The source tells `refresh-lists` how to get the list.
+Without a `source`, the list is kept by hand.
+
+```json
+{"type": "manual", "note": "Ask the library desk for the new list."}
+```
+
+- `manual`: you edit the list file by hand. `note` is optional text. `refresh-lists` prints it with the date of the last save.
+
+```json
+{"type": "command", "command": ["python3", "local/library_ids.py", "<collection id>"]}
+```
+
+- `command`: an argv list. The command prints `{"bggIds": [1, 2, 3]}` as JSON. `refresh-lists` saves the ids to the list file with today's date.
+
+A command runs only in `python3 build/scout.py refresh-lists <id>`. The build never runs it.
+The command runs from the repository root.
+It gets the values of the git-ignored `.env` file at the repository root, and the real environment.
+Put secrets in `.env`.
+Put private helper scripts in `local/`. Git ignores that folder.
+
 ## badges
 
 ```json
@@ -278,6 +327,7 @@ A badge is an attribute that some games have.
 
 - `id`: lowercase letters, digits, and dashes. It must be unique. Some names are reserved (see `RESERVED_PAYLOAD_KEYS` in `config.py`).
 - `list`: a file `{"savedAt": "<date>", "bggIds": [1, 2, 3]}`.
+- `source`: optional. See "source of a list".
 - `label`, `filterLabel`: the badge name and the filter text.
 - `icon`: `book` or `star`. The default is `star`.
 - `tooltip`, `mapNote`: optional text.
