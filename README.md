@@ -9,31 +9,11 @@ The code knows nothing about one convention.
 Each convention has its own folder of data.
 This repository is public, so the data folder stays out of git.
 
-## Layout
-
-```
-app/detail.html     the page for one convention
-app/hub.html        the page that lists all conventions
-build/scout.py      the command line
-build/scout/        the build code
-build/find.swift    finds printed labels on a PDF page (macOS)
-build/render_page.swift   renders a PDF page to an image (macOS)
-data/conventions/<id>/    your data (ignored by git)
-  convention.json   all facts about the convention
-  inputs/           notes, lists, exhibitor files
-  maps/             map PDFs or images
-cache/<id>/         downloaded and rendered files (ignored)
-dist/<id>/          the finished guide (ignored)
-dist/hub/           the finished hub (ignored)
-tests/              tests and made-up fixtures
-```
-
 You need macOS, Python 3.13, and `swift`.
 The build uses only the Python standard library.
+`AGENTS.md` lists the files of the repository and the commands for tests.
 
-## Commands
-
-Run all commands from the repository folder.
+Run these commands from the repository folder:
 
 ```
 python3 build/scout.py new <id>          create an empty convention folder
@@ -41,17 +21,6 @@ python3 build/scout.py build <id>        build dist/<id>/
 python3 build/scout.py build-all         build every convention
 python3 build/scout.py hub               build dist/hub/
 ```
-
-Each command accepts `--data-dir`, `--cache-dir`, and `--dist-dir`.
-`build` and `build-all` also accept `--http-replay <dir>`.
-With this option, the build reads recorded answers from `<dir>/index.json`.
-The index maps each URL to a file.
-The build fails when it needs a URL that is not in the index.
-It never uses the network in this mode.
-
-Run the tests with `python3 -m unittest discover -s tests`.
-The tests need no network.
-Two tests need private data and skip themselves when it is absent.
 
 ## Add a convention
 
